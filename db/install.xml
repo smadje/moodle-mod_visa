@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<XMLDB PATH="mod/visa/db" VERSION="20261121" COMMENT="Tables du module mod_visa"
+<XMLDB PATH="mod/visa/db" VERSION="20261122" COMMENT="Tables du module mod_visa"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd"
 >
@@ -27,6 +27,7 @@
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="visaid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
         <FIELD NAME="name" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="code" TYPE="char" LENGTH="40" NOTNULL="true" DEFAULT="" SEQUENCE="false" COMMENT="Repere a ecrire dans le support : [[visa:code]]"/>
         <FIELD NAME="expected" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
         <FIELD NAME="memo" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
         <FIELD NAME="scale" TYPE="char" LENGTH="255" NOTNULL="true" DEFAULT="1" SEQUENCE="false"/>

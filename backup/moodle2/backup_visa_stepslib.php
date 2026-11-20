@@ -32,7 +32,7 @@ class backup_visa_activity_structure_step extends backup_activity_structure_step
             ['name', 'intro', 'introformat', 'requestsopen', 'timecreated', 'timemodified']);
         $checkpoints = new backup_nested_element('checkpoints');
         $checkpoint = new backup_nested_element('checkpoint', ['id'],
-            ['name', 'expected', 'memo', 'scale', 'corrige', 'corrigeformat', 'sortorder', 'revealed', 'timemodified']);
+            ['name', 'code', 'expected', 'memo', 'scale', 'corrige', 'corrigeformat', 'sortorder', 'revealed', 'timemodified']);
         $requests = new backup_nested_element('requests');
         $request = new backup_nested_element('request', ['id'],
             ['userid', 'attempt', 'status', 'urgent', 'comment', 'timecreated', 'timedecided', 'decidedby']);

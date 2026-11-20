@@ -435,6 +435,34 @@ class manager {
     }
 
     /**
+     * Un repere est-il deja utilise par un autre point de controle du cours ?
+     *
+     * @param int $courseid
+     * @param string $code
+     * @param int $exceptid point de controle a ignorer
+     * @return bool
+     */
+    public static function code_taken(int $courseid, string $code, int $exceptid = 0): bool {
+        global $DB;
+        return $DB->record_exists_sql('SELECT 1 FROM {visa_checkpoint} c JOIN {visa} v ON v.id = c.visaid
+                                        WHERE v.course = ? AND c.code = ? AND c.id <> ?', [$courseid, $code, $exceptid]);
+    }
+
+    /**
+     * Propose un repere libre pour un nouveau point de controle (v1, v2...).
+     *
+     * @param int $courseid
+     * @return string
+     */
+    public static function suggest_code(int $courseid): string {
+        $number = 1;
+        while (self::code_taken($courseid, 'v' . $number)) {
+            $number++;
+        }
+        return 'v' . $number;
+    }
+
+    /**
      * Supprime un point de controle et tout ce qui en depend.
      *
      * @param \stdClass $visa

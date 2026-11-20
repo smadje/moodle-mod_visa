@@ -42,7 +42,8 @@ if ($cpid) {
     $checkpoint = $DB->get_record('visa_checkpoint', ['id' => $cpid, 'visaid' => $visa->id], '*', MUST_EXIST);
     $checkpoint->scale = str_replace(['.', ';'], [get_string('decsep', 'langconfig'), ' ; '], $checkpoint->scale);
 } else {
-    $checkpoint = (object)['id' => null, 'corrige' => '', 'corrigeformat' => FORMAT_HTML, 'scale' => '1'];
+    $checkpoint = (object)['id' => null, 'corrige' => '', 'corrigeformat' => FORMAT_HTML, 'scale' => '1',
+        'code' => manager::suggest_code($course->id)];
 }
 $checkpoint = file_prepare_standard_editor($checkpoint, 'corrige', $editoroptions, $context,
     'mod_visa', 'corrige', $checkpoint->id);
@@ -50,7 +51,7 @@ $checkpoint->cp = $cpid;
 unset($checkpoint->id);
 $checkpoint->id = $cm->id;
 
-$form = new checkpoint_form($PAGE->url, ['editoroptions' => $editoroptions]);
+$form = new checkpoint_form($PAGE->url, ['editoroptions' => $editoroptions, 'courseid' => $course->id]);
 $form->set_data($checkpoint);
 
 if ($form->is_cancelled()) {
@@ -59,6 +60,7 @@ if ($form->is_cancelled()) {
     $record = (object)[
         'visaid' => $visa->id,
         'name' => $data->name,
+        'code' => core_text::strtolower(trim($data->code)),
         'expected' => $data->expected,
         'memo' => $data->memo,
         'scale' => manager::normalise_scale(manager::parse_scale($data->scale)),

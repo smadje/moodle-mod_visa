@@ -57,6 +57,12 @@ class checkpoint_form extends \moodleform {
         $mform->addRule('name', get_string('maximumchars', '', 255), 'maxlength', 255, 'client');
         $mform->addHelpButton('name', 'checkpointname', 'visa');
 
+        $mform->addElement('text', 'code', get_string('code', 'visa'), ['size' => 20]);
+        $mform->setType('code', PARAM_ALPHANUMEXT);
+        $mform->addRule('code', null, 'required', null, 'client');
+        $mform->addRule('code', get_string('maximumchars', '', 40), 'maxlength', 40, 'client');
+        $mform->addHelpButton('code', 'code', 'visa');
+
         $mform->addElement('text', 'scale', get_string('scale', 'visa'), ['size' => 30]);
         $mform->setType('scale', PARAM_TEXT);
         $mform->addRule('scale', null, 'required', null, 'client');
@@ -89,6 +95,12 @@ class checkpoint_form extends \moodleform {
         $errors = parent::validation($data, $files);
         if (manager::parse_scale((string)$data['scale']) === null) {
             $errors['scale'] = get_string('scaleinvalid', 'visa');
+        }
+        $code = \core_text::strtolower(trim((string)$data['code']));
+        if ($code === '') {
+            $errors['code'] = get_string('required');
+        } else if (manager::code_taken($this->_customdata['courseid'], $code, (int)$data['cp'])) {
+            $errors['code'] = get_string('codetaken', 'visa');
         }
         return $errors;
     }
