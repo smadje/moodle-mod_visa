@@ -1,0 +1,489 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+
+namespace mod_visa\local;
+
+use html_writer;
+use moodle_url;
+
+/**
+ * Construction des ecrans du module (etudiant, file d'attente, grille, parametrage).
+ *
+ * @package    mod_visa
+ * @copyright  2026 Saint Joseph La Salle Troyes
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+class ui {
+    /**
+     * Formulaire POST vers action.php.
+     *
+     * @param \stdClass $cm
+     * @param string $action
+     * @param array $hidden champs caches supplementaires
+     * @param string $inner contenu (boutons, champs)
+     * @param string $tab onglet de retour
+     * @param string $class classes CSS du formulaire
+     * @return string
+     */
+    public static function form(\cm_info|\stdClass $cm, string $action, array $hidden, string $inner, string $tab = '',
+            string $class = 'd-inline'): string {
+        $fields = ['id' => $cm->id, 'sesskey' => sesskey(), 'action' => $action, 'tab' => $tab] + $hidden;
+        $html = '';
+        foreach ($fields as $name => $value) {
+            $html .= html_writer::empty_tag('input', ['type' => 'hidden', 'name' => $name, 'value' => $value]);
+        }
+        return html_writer::tag('form', $html . $inner, [
+            'method' => 'post',
+            'action' => (new moodle_url('/mod/visa/action.php'))->out(false),
+            'class' => $class,
+        ]);
+    }
+
+    /**
+     * Bouton de formulaire.
+     *
+     * @param string $label
+     * @param string $class
+     * @param array $attrs
+     * @return string
+     */
+    public static function button(string $label, string $class = 'btn btn-primary', array $attrs = []): string {
+        return html_writer::tag('button', $label, ['type' => 'submit', 'class' => $class] + $attrs);
+    }
+
+    /**
+     * Libelle et couleur d'un etat de resultat.
+     *
+     * @param int $status
+     * @return array [libelle, classe Bootstrap]
+     */
+    public static function status_info(int $status): array {
+        return match ($status) {
+            manager::R_PENDING => [get_string('statuspending', 'visa'), 'text-bg-warning'],
+            manager::R_RETRY => [get_string('statusretry', 'visa'), 'text-bg-info'],
+            manager::R_VALIDATED => [get_string('statusvalidated', 'visa'), 'text-bg-success'],
+            manager::R_EXHAUSTED => [get_string('statusexhausted', 'visa'), 'text-bg-danger'],
+            default => [get_string('statustodo', 'visa'), 'text-bg-secondary'],
+        };
+    }
+
+    /**
+     * Pastille d'etat.
+     *
+     * @param int $status
+     * @return string
+     */
+    public static function badge(int $status): string {
+        [$label, $class] = self::status_info($status);
+        return html_writer::span($label, 'badge ' . $class);
+    }
+
+    /**
+     * Bareme en clair : "Essai 1 : 2 · Essai 2 : 1".
+     *
+     * @param \stdClass $checkpoint
+     * @return string
+     */
+    public static function scale_text(\stdClass $checkpoint): string {
+        $parts = [];
+        foreach (manager::scale_of($checkpoint) as $index => $points) {
+            $parts[] = get_string('attemptpoints', 'visa',
+                ['n' => $index + 1, 'points' => manager::format_points($points)]);
+        }
+        return implode(' · ', $parts);
+    }
+
+    /**
+     * Corrige d'un point de controle, mis en forme.
+     *
+     * @param \stdClass $checkpoint
+     * @param \context_module $context
+     * @return string
+     */
+    public static function corrige_html(\stdClass $checkpoint, \context_module $context): string {
+        if (trim((string)$checkpoint->corrige) === '') {
+            return html_writer::div(get_string('nocorrige', 'visa'), 'text-muted');
+        }
+        $text = file_rewrite_pluginfile_urls($checkpoint->corrige, 'pluginfile.php', $context->id,
+            'mod_visa', 'corrige', $checkpoint->id);
+        return format_text($text, $checkpoint->corrigeformat, ['context' => $context, 'noclean' => true]);
+    }
+
+    /**
+     * Ecran de l'etudiant : la liste de ses visas.
+     *
+     * @param \stdClass $visa
+     * @param \stdClass $cm
+     * @param \context_module $context
+     * @param int $userid
+     * @return string
+     */
+    public static function student_view(\stdClass $visa, \cm_info|\stdClass $cm, \context_module $context, int $userid): string {
+        global $DB;
+        $checkpoints = manager::checkpoints($visa->id);
+        if (!$checkpoints) {
+            return html_writer::div(get_string('nocheckpoints', 'visa'), 'alert alert-info');
+        }
+        $canrequest = has_capability('mod/visa:request', $context, $userid);
+        $queueids = array_keys(manager::queue($visa->id));
+        $html = '';
+        if (empty($visa->requestsopen)) {
+            $html .= html_writer::div(get_string('requestsclosed', 'visa'), 'alert alert-warning');
+        }
+        $total = manager::total_points($visa->id, $userid);
+        $html .= html_writer::div(get_string('yourtotal', 'visa', [
+            'points' => manager::format_points($total),
+            'max' => manager::format_points(manager::max_grade($visa->id)),
+        ]), 'fw-bold mb-3');
+
+        foreach ($checkpoints as $checkpoint) {
+            $result = manager::result($checkpoint, $userid);
+            $status = (int)$result->status;
+            $scale = manager::scale_of($checkpoint);
+            $unlocked = manager::is_unlocked($checkpoint, $result);
+
+            $head = html_writer::tag('h3', format_string($checkpoint->name), ['class' => 'h5 mb-0 me-2']);
+            $head .= self::badge($status);
+            if (!empty($checkpoint->revealed) && !in_array($status, [manager::R_VALIDATED, manager::R_EXHAUSTED])) {
+                $head .= ' ' . html_writer::span(get_string('revealedbadge', 'visa'), 'badge text-bg-dark');
+            }
+            $body = html_writer::div($head, 'd-flex flex-wrap align-items-center gap-1 mb-2');
+
+            if (trim((string)$checkpoint->expected) !== '') {
+                $body .= html_writer::div(
+                    html_writer::tag('strong', get_string('expected', 'visa') . ' : ') .
+                    format_text($checkpoint->expected, FORMAT_PLAIN, ['context' => $context]), 'mb-2');
+            }
+            $body .= html_writer::div(get_string('scale', 'visa') . ' : ' . self::scale_text($checkpoint),
+                'small text-muted mb-2');
+
+            if ($status === manager::R_VALIDATED) {
+                $body .= html_writer::div(get_string('validatedinfo', 'visa', [
+                    'points' => manager::format_points((float)$result->points),
+                    'attempt' => $result->attemptsused,
+                ]), 'mb-2');
+            } else if ($status === manager::R_EXHAUSTED) {
+                $body .= html_writer::div(get_string('exhaustedinfo', 'visa'), 'mb-2');
+            } else if ($status === manager::R_PENDING) {
+                $pending = $DB->get_record('visa_request', ['checkpointid' => $checkpoint->id,
+                    'userid' => $userid, 'status' => manager::Q_PENDING]);
+                $position = $pending ? array_search($pending->id, $queueids) + 1 : 1;
+                $body .= html_writer::div(get_string('pendinginfo', 'visa', $position), 'mb-2');
+                if ($pending && $pending->urgent) {
+                    $body .= html_writer::div(get_string('urgentinfo', 'visa'), 'mb-2 text-danger');
+                }
+                if ($canrequest) {
+                    $body .= self::form($cm, 'cancel', ['cp' => $checkpoint->id],
+                        self::button(get_string('cancelrequest', 'visa'), 'btn btn-outline-secondary btn-sm'));
+                }
+            } else {
+                $left = count($scale) - $result->attemptsused;
+                if ($status === manager::R_RETRY) {
+                    $last = $DB->get_records('visa_request', ['checkpointid' => $checkpoint->id,
+                        'userid' => $userid, 'status' => manager::Q_RETRY], 'timedecided DESC, id DESC', '*', 0, 1);
+                    $last = reset($last);
+                    if ($last && trim((string)$last->comment) !== '') {
+                        $body .= html_writer::div(
+                            html_writer::tag('strong', get_string('teachercomment', 'visa') . ' : ') .
+                            format_text($last->comment, FORMAT_PLAIN, ['context' => $context]),
+                            'alert alert-info py-2 mb-2');
+                    }
+                }
+                if (empty($checkpoint->revealed)) {
+                    $body .= html_writer::div(get_string('attemptsleft', 'visa', $left), 'small mb-2');
+                    if ($canrequest && !empty($visa->requestsopen)) {
+                        $body .= self::form($cm, 'request', ['cp' => $checkpoint->id],
+                            self::button(get_string('requestvisa', 'visa')));
+                    }
+                }
+            }
+
+            if ($unlocked) {
+                $body .= html_writer::tag('h4', get_string('corrige', 'visa'), ['class' => 'h6 mt-3']);
+                $body .= html_writer::div(self::corrige_html($checkpoint, $context), 'mod-visa-corrige border-top pt-2');
+            } else {
+                $body .= html_writer::div(get_string('corrigelocked', 'visa'), 'small text-muted mt-2');
+            }
+            $html .= html_writer::div(html_writer::div($body, 'card-body'), 'card mb-3');
+        }
+        return $html;
+    }
+
+    /**
+     * File d'attente de l'enseignant.
+     *
+     * @param \stdClass $visa
+     * @param \stdClass $cm
+     * @param \context_module $context
+     * @return string
+     */
+    public static function queue_view(\stdClass $visa, \cm_info|\stdClass $cm, \context_module $context): string {
+        global $DB;
+        $queue = manager::queue($visa->id);
+        $checkpoints = manager::checkpoints($visa->id);
+        $html = html_writer::div(get_string('queuecount', 'visa', count($queue)), 'fw-bold mb-3');
+        if (!$queue) {
+            return $html . html_writer::div(get_string('queueempty', 'visa'), 'alert alert-success');
+        }
+        $userids = array_unique(array_map(fn($r) => $r->userid, $queue));
+        $users = $DB->get_records_list('user', 'id', $userids);
+        foreach ($queue as $request) {
+            $checkpoint = $checkpoints[$request->checkpointid] ?? null;
+            $user = $users[$request->userid] ?? null;
+            if (!$checkpoint || !$user) {
+                continue;
+            }
+            $scale = manager::scale_of($checkpoint);
+            $attempt = min((int)$request->attempt, count($scale));
+            $minutes = (int)floor((time() - $request->timecreated) / 60);
+
+            $head = html_writer::tag('span', fullname($user), ['class' => 'h5 mb-0 me-2']);
+            if ($request->urgent) {
+                $head .= html_writer::span(get_string('urgent', 'visa'), 'badge text-bg-danger me-1');
+            }
+            $head .= html_writer::span(format_string($checkpoint->name), 'badge text-bg-primary');
+            $body = html_writer::div($head, 'd-flex flex-wrap align-items-center gap-1 mb-2');
+            $body .= html_writer::div(get_string('queueline', 'visa', [
+                'attempt' => $attempt,
+                'max' => count($scale),
+                'points' => manager::format_points($scale[$attempt - 1]),
+                'minutes' => $minutes,
+            ]), 'small text-muted mb-2');
+            if (trim((string)$checkpoint->memo) !== '') {
+                $body .= html_writer::tag('details',
+                    html_writer::tag('summary', get_string('memo', 'visa')) .
+                    html_writer::div(format_text($checkpoint->memo, FORMAT_PLAIN, ['context' => $context]), 'mt-1'),
+                    ['class' => 'mb-2', 'open' => 'open']);
+            }
+            $inner = html_writer::tag('textarea', '', [
+                'name' => 'comment', 'rows' => 2, 'class' => 'form-control mb-2',
+                'placeholder' => get_string('commentplaceholder', 'visa'),
+                'aria-label' => get_string('teachercomment', 'visa'),
+            ]);
+            $inner .= html_writer::div(
+                self::button(get_string('validate', 'visa'), 'btn btn-success btn-lg',
+                    ['name' => 'decision', 'value' => 'validate']) .
+                self::button(get_string('retry', 'visa'), 'btn btn-warning btn-lg',
+                    ['name' => 'decision', 'value' => 'retry']) .
+                self::button(get_string('cancelrequestteacher', 'visa'), 'btn btn-outline-secondary',
+                    ['name' => 'decision', 'value' => 'cancel']),
+                'd-flex flex-wrap gap-2');
+            $body .= self::form($cm, 'decide', ['request' => $request->id], $inner, 'queue', '');
+            $cardclass = 'card mb-3' . ($request->urgent ? ' border-danger border-2' : '');
+            $html .= html_writer::div(html_writer::div($body, 'card-body'), $cardclass);
+        }
+        return $html;
+    }
+
+    /**
+     * Grille de suivi : etudiants en lignes, visas en colonnes.
+     *
+     * @param \stdClass $visa
+     * @param \stdClass $cm
+     * @param \context_module $context
+     * @return string
+     */
+    public static function grid_view(\stdClass $visa, \cm_info|\stdClass $cm, \context_module $context): string {
+        global $DB;
+        $checkpoints = manager::checkpoints($visa->id);
+        if (!$checkpoints) {
+            return html_writer::div(get_string('nocheckpointsteacher', 'visa'), 'alert alert-info');
+        }
+        $users = get_enrolled_users($context, 'mod/visa:request', 0, 'u.*', 'u.lastname ASC, u.firstname ASC',
+            0, 0, true);
+        $results = [];
+        foreach ($DB->get_records('visa_result', ['visaid' => $visa->id]) as $result) {
+            $results[$result->userid][$result->checkpointid] = $result;
+        }
+        $max = manager::max_grade($visa->id);
+
+        $table = new \html_table();
+        $table->attributes['class'] = 'table table-bordered table-sm mod-visa-grid';
+        $table->head = [get_string('student', 'visa')];
+        foreach ($checkpoints as $checkpoint) {
+            $cell = html_writer::div(format_string($checkpoint->name), 'fw-bold');
+            $cell .= html_writer::div(implode(' / ', array_map([manager::class, 'format_points'],
+                manager::scale_of($checkpoint))), 'small fw-normal text-muted');
+            if (!empty($checkpoint->revealed)) {
+                $cell .= html_writer::div(html_writer::span(get_string('revealedbadge', 'visa'), 'badge text-bg-dark'));
+            }
+            $table->head[] = $cell;
+        }
+        $table->head[] = get_string('total', 'visa') . ' / ' . manager::format_points($max);
+
+        foreach ($users as $user) {
+            $row = [fullname($user)];
+            $total = 0.0;
+            foreach ($checkpoints as $checkpoint) {
+                $result = $results[$user->id][$checkpoint->id] ?? null;
+                $status = $result ? (int)$result->status : manager::R_TODO;
+                $label = self::badge($status);
+                if ($result && in_array($status, [manager::R_VALIDATED, manager::R_EXHAUSTED])) {
+                    $label .= ' ' . html_writer::span(manager::format_points((float)$result->points), 'fw-bold');
+                    $total += (float)$result->points;
+                }
+                if ($result && $result->attemptsused > 0) {
+                    $label .= html_writer::div(get_string('attemptsused', 'visa', $result->attemptsused),
+                        'small text-muted');
+                }
+                $url = new moodle_url('/mod/visa/cell.php',
+                    ['id' => $cm->id, 'cp' => $checkpoint->id, 'user' => $user->id]);
+                $row[] = html_writer::link($url, $label, ['class' => 'd-block text-decoration-none text-reset']);
+            }
+            $row[] = html_writer::span(manager::format_points($total), 'fw-bold');
+            $table->data[] = $row;
+        }
+        $html = '';
+        if (!$users) {
+            $html .= html_writer::div(get_string('nostudents', 'visa'), 'alert alert-info');
+        }
+        $html .= html_writer::div(html_writer::table($table), 'table-responsive');
+        return $html;
+    }
+
+    /**
+     * Barre d'actions de l'enseignant (ouvrir/fermer les demandes, devoiler).
+     *
+     * @param \stdClass $visa
+     * @param \stdClass $cm
+     * @param string $tab
+     * @return string
+     */
+    public static function teacher_toolbar(\stdClass $visa, \cm_info|\stdClass $cm, string $tab): string {
+        $checkpoints = manager::checkpoints($visa->id);
+        $html = '';
+        if (!empty($visa->requestsopen)) {
+            $html .= html_writer::span(get_string('requestsopenyes', 'visa'), 'badge text-bg-success align-self-center');
+            $html .= self::form($cm, 'toggleopen', [],
+                self::button(get_string('closerequests', 'visa'), 'btn btn-outline-secondary btn-sm'), $tab);
+        } else {
+            $html .= html_writer::span(get_string('requestsopenno', 'visa'), 'badge text-bg-secondary align-self-center');
+            $html .= self::form($cm, 'toggleopen', [],
+                self::button(get_string('openrequests', 'visa'), 'btn btn-outline-secondary btn-sm'), $tab);
+        }
+        if ($checkpoints) {
+            $allrevealed = !array_filter($checkpoints, fn($c) => empty($c->revealed));
+            $html .= self::form($cm, $allrevealed ? 'unreveal' : 'reveal', ['cp' => 0],
+                self::button(get_string($allrevealed ? 'unrevealall' : 'revealall', 'visa'),
+                    'btn btn-outline-dark btn-sm'), $tab);
+        }
+        return html_writer::div($html, 'd-flex flex-wrap gap-2 mb-3');
+    }
+
+    /**
+     * Onglet de parametrage : liste des points de controle.
+     *
+     * @param \stdClass $visa
+     * @param \stdClass $cm
+     * @param \context_module $context
+     * @return string
+     */
+    public static function checkpoints_view(\stdClass $visa, \cm_info|\stdClass $cm, \context_module $context): string {
+        $checkpoints = manager::checkpoints($visa->id);
+        $addurl = new moodle_url('/mod/visa/checkpoint.php', ['id' => $cm->id]);
+        $html = html_writer::div(
+            html_writer::link($addurl, get_string('addcheckpoint', 'visa'), ['class' => 'btn btn-primary']), 'mb-3');
+        if (!$checkpoints) {
+            return $html . html_writer::div(get_string('nocheckpointsteacher', 'visa'), 'alert alert-info');
+        }
+        $table = new \html_table();
+        $table->attributes['class'] = 'table table-sm';
+        $table->head = [
+            get_string('checkpointname', 'visa'), get_string('scale', 'visa'),
+            get_string('corrige', 'visa'), get_string('actions'),
+        ];
+        $count = count($checkpoints);
+        $index = 0;
+        foreach ($checkpoints as $checkpoint) {
+            $editurl = new moodle_url('/mod/visa/checkpoint.php', ['id' => $cm->id, 'cp' => $checkpoint->id]);
+            $actions = html_writer::link($editurl, get_string('edit'), ['class' => 'btn btn-outline-primary btn-sm']);
+            if ($index > 0) {
+                $actions .= self::form($cm, 'moveup', ['cp' => $checkpoint->id],
+                    self::button('↑', 'btn btn-outline-secondary btn-sm',
+                        ['title' => get_string('moveup'), 'aria-label' => get_string('moveup')]), 'checkpoints');
+            }
+            if ($index < $count - 1) {
+                $actions .= self::form($cm, 'movedown', ['cp' => $checkpoint->id],
+                    self::button('↓', 'btn btn-outline-secondary btn-sm',
+                        ['title' => get_string('movedown'), 'aria-label' => get_string('movedown')]), 'checkpoints');
+            }
+            $actions .= self::form($cm, empty($checkpoint->revealed) ? 'reveal' : 'unreveal', ['cp' => $checkpoint->id],
+                self::button(get_string(empty($checkpoint->revealed) ? 'reveal' : 'unreveal', 'visa'),
+                    'btn btn-outline-dark btn-sm'), 'checkpoints');
+            $actions .= self::form($cm, 'deletecp', ['cp' => $checkpoint->id],
+                self::button(get_string('delete'), 'btn btn-outline-danger btn-sm'), 'checkpoints');
+            $hascorrige = trim((string)$checkpoint->corrige) !== '';
+            $table->data[] = [
+                format_string($checkpoint->name),
+                self::scale_text($checkpoint),
+                $hascorrige ? get_string('yes') : html_writer::span(get_string('no'), 'text-danger'),
+                html_writer::div($actions, 'd-flex flex-wrap gap-1'),
+            ];
+            $index++;
+        }
+        return $html . html_writer::div(html_writer::table($table), 'table-responsive');
+    }
+
+    /**
+     * Script de rafraichissement automatique d'une zone.
+     *
+     * @param \stdClass $cm
+     * @param string $what mine, queue ou grid
+     * @return string code JavaScript
+     */
+    public static function poll_js(\cm_info|\stdClass $cm, string $what): string {
+        $url = (new moodle_url('/mod/visa/poll.php', ['id' => $cm->id, 'what' => $what, 'sesskey' => sesskey()]))->out(false);
+        $url = json_encode($url);
+        return <<<JS
+(function() {
+    var region = document.getElementById('mod-visa-live');
+    if (!region) {
+        return;
+    }
+    var hash = region.getAttribute('data-hash');
+    var tick = function() {
+        if (document.hidden) {
+            return;
+        }
+        fetch($url, {credentials: 'same-origin'}).then(function(response) {
+            return response.json();
+        }).then(function(data) {
+            if (!data || !data.hash || data.hash === hash) {
+                return;
+            }
+            var busy = false;
+            region.querySelectorAll('textarea').forEach(function(area) {
+                if (area.value.trim() !== '' || area === document.activeElement) {
+                    busy = true;
+                }
+            });
+            if (busy) {
+                return;
+            }
+            region.innerHTML = data.html;
+            hash = data.hash;
+        }).catch(function() {
+            return;
+        });
+    };
+    setInterval(tick, 8000);
+    document.addEventListener('visibilitychange', tick);
+})();
+JS;
+    }
+
+    /**
+     * Zone rafraichie automatiquement.
+     *
+     * @param string $html
+     * @return string
+     */
+    public static function live_region(string $html): string {
+        return html_writer::div($html, '', ['id' => 'mod-visa-live', 'data-hash' => sha1($html)]);
+    }
+}
