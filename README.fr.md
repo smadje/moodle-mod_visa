@@ -6,7 +6,7 @@ Module d'activité Moodle qui gère des **points de contrôle oraux (« visas »
 l'étudiant demande son visa depuis la page du cours, l'enseignant le valide à l'oral, et la
 correction de l'exercice ne s'ouvre qu'une fois le visa traité.
 
-Version actuelle : **1.0-beta5** (Moodle 5.0 minimum).
+Version actuelle : **1.0.0** (Moodle 5.0 à 5.3).
 
 ## Principe
 
@@ -148,6 +148,7 @@ confidentialité sont pris en charge.
 
 ## Historique
 
+- **1.0.0** : première version stable. Testée sur Moodle 5.0 à 5.3, avec PostgreSQL et MariaDB.
 - **1.0-beta5** : commentaires et noms internes du code en anglais (les champs et zones de
   fichiers du corrigé sont renommés), README anglais, style de code Moodle. Aucun changement de
   fonctionnement.

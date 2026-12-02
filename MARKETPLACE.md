@@ -63,7 +63,7 @@ No data is sent outside the Moodle site.
 
 **Requirements**
 
-Moodle 5.0 or later. The interface is available in English; a French translation is maintained
+Moodle 5.0 to 5.3. The interface is available in English; a French translation is maintained
 by the author.
 
 ## Licence

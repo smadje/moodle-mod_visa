@@ -25,7 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'mod_visa';
-$plugin->version   = 2026120209;
+$plugin->version   = 2026120210;
 $plugin->requires  = 2025041400; // Moodle 5.0.
-$plugin->maturity  = MATURITY_BETA;
-$plugin->release   = '1.0-beta5';
+$plugin->supported = [500, 503];
+$plugin->maturity  = MATURITY_STABLE;
+$plugin->release   = '1.0.0';
