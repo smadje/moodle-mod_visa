@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Rafraichissement automatique : renvoie le HTML courant d'une zone et son empreinte.
+ * Auto-refresh: returns the current HTML of a region and its hash.
  *
  * @package    mod_visa
  * @copyright  2026 Saint Joseph La Salle Troyes

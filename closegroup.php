@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Cloture en groupe : note commune pour les etudiants qui n'ont pas demande un visa.
+ * Bulk closing: common grade for the students who did not request a sign-off.
  *
  * @package    mod_visa
  * @copyright  2026 Saint Joseph La Salle Troyes

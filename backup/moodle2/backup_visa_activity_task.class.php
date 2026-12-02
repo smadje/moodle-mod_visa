@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Tache de sauvegarde de l'activite Visas.
+ * Backup task for the sign-off activity.
  *
  * @package    mod_visa
  * @copyright  2026 Saint Joseph La Salle Troyes
@@ -27,24 +27,24 @@ defined('MOODLE_INTERNAL') || die();
 require_once($CFG->dirroot . '/mod/visa/backup/moodle2/backup_visa_stepslib.php');
 
 /**
- * Tache de sauvegarde de l'activite Visas.
+ * Backup task for the sign-off activity.
  */
 class backup_visa_activity_task extends backup_activity_task {
     /**
-     * Pas de reglage particulier.
+     * No specific settings.
      */
     protected function define_my_settings() {
     }
 
     /**
-     * Etapes de la sauvegarde.
+     * Backup steps.
      */
     protected function define_my_steps() {
         $this->add_step(new backup_visa_activity_structure_step('visa_structure', 'visa.xml'));
     }
 
     /**
-     * Encode les liens vers l'activite.
+     * Encodes links to the activity.
      *
      * @param string $content
      * @return string

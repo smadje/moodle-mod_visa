@@ -17,50 +17,50 @@
 namespace mod_visa\local;
 
 /**
- * Regles de gestion des visas : demandes, decisions, points, devoilement.
+ * Sign-off business rules: requests, decisions, points, reveal.
  *
  * @package    mod_visa
  * @copyright  2026 Saint Joseph La Salle Troyes
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class manager {
-    /** Etat d'un resultat : visa pas encore demande. */
+    /** Result status: sign-off not requested yet. */
     const R_TODO = 0;
-    /** Etat d'un resultat : demande en attente. */
+    /** Result status: request pending. */
     const R_PENDING = 1;
-    /** Etat d'un resultat : renvoye, a reprendre. */
+    /** Result status: sent back, to be redone. */
     const R_RETRY = 2;
-    /** Etat d'un resultat : visa valide. */
+    /** Result status: sign-off validated. */
     const R_VALIDATED = 3;
-    /** Etat d'un resultat : essais epuises. */
+    /** Result status: no attempts left. */
     const R_EXHAUSTED = 4;
-    /** Etat d'un resultat : cloture par l'enseignant avec une note saisie a la main. */
+    /** Result status: closed by the teacher with a grade entered by hand. */
     const R_CLOSED = 5;
-    /** Etat d'un resultat : etudiant absent, visa sorti du calcul de la note. */
+    /** Result status: student absent, sign-off left out of the grade. */
     const R_ABSENT = 6;
 
-    /** Etat d'une demande : en attente. */
+    /** Request status: pending. */
     const Q_PENDING = 0;
-    /** Etat d'une demande : validee. */
+    /** Request status: validated. */
     const Q_VALIDATED = 1;
-    /** Etat d'une demande : renvoyee. */
+    /** Request status: sent back. */
     const Q_RETRY = 2;
-    /** Etat d'une demande : annulee par l'etudiant. */
+    /** Request status: cancelled by the student. */
     const Q_CANCELLED_STUDENT = 3;
-    /** Etat d'une demande : annulee par l'enseignant. */
+    /** Request status: cancelled by the teacher. */
     const Q_CANCELLED_TEACHER = 4;
-    /** Etat d'une demande : cloturee par le devoilement. */
+    /** Request status: closed by the reveal. */
     const Q_CLOSED_REVEAL = 5;
-    /** Etat d'une demande : visa cloture par l'enseignant avec une note. */
+    /** Request status: sign-off closed by the teacher with a grade. */
     const Q_CLOSED_MANUAL = 6;
-    /** Etat d'une demande : etudiant note absent par l'enseignant. */
+    /** Request status: student marked absent by the teacher. */
     const Q_ABSENT = 7;
 
     /**
-     * Transforme la saisie d'un bareme ("2 ; 1 ; 0,5") en liste de points.
+     * Turns a scale as typed ("2 ; 1 ; 0,5") into a list of points.
      *
      * @param string $scale
-     * @return float[]|null null si la saisie est invalide
+     * @return float[]|null null if the input is invalid
      */
     public static function parse_scale(string $scale): ?array {
         $parts = explode(';', $scale);
@@ -82,7 +82,7 @@ class manager {
     }
 
     /**
-     * Met en forme une liste de points pour l'enregistrement.
+     * Formats a list of points for storage.
      *
      * @param float[] $values
      * @return string
@@ -92,7 +92,7 @@ class manager {
     }
 
     /**
-     * Affiche un nombre de points a la francaise, sans zeros inutiles.
+     * Displays a number of points in the user's locale, without trailing zeros.
      *
      * @param float $points
      * @return string
@@ -102,7 +102,7 @@ class manager {
     }
 
     /**
-     * Bareme d'un point de controle.
+     * Scale of a checkpoint.
      *
      * @param \stdClass $checkpoint
      * @return float[]
@@ -112,7 +112,7 @@ class manager {
     }
 
     /**
-     * Points de controle d'une activite, dans l'ordre.
+     * Checkpoints of an activity, in order.
      *
      * @param int $visaid
      * @return \stdClass[]
@@ -123,7 +123,7 @@ class manager {
     }
 
     /**
-     * Note maximale de l'activite : somme des points de premier essai.
+     * Maximum grade of the activity: sum of the first-attempt points.
      *
      * @param int $visaid
      * @return float
@@ -137,7 +137,7 @@ class manager {
     }
 
     /**
-     * Resultat d'un etudiant sur un point de controle (objet vierge s'il n'existe pas).
+     * Result of a student for a checkpoint (blank object if it does not exist).
      *
      * @param \stdClass $checkpoint
      * @param int $userid
@@ -161,7 +161,7 @@ class manager {
     }
 
     /**
-     * Enregistre un resultat.
+     * Saves a result.
      *
      * @param \stdClass $result
      */
@@ -176,9 +176,9 @@ class manager {
     }
 
     /**
-     * Le visa est-il termine (valide, essais epuises ou cloture par l'enseignant) ?
+     * Is the sign-off finished (validated, no attempts left or closed by the teacher)?
      *
-     * @param int $status etat du resultat
+     * @param int $status result status
      * @return bool
      */
     public static function is_done(int $status): bool {
@@ -186,9 +186,9 @@ class manager {
     }
 
     /**
-     * Le visa peut-il etre cloture d'office : ni termine, ni en attente dans la file ?
+     * Can the sign-off be closed in bulk: neither finished nor pending in the queue?
      *
-     * @param int $status etat du resultat
+     * @param int $status result status
      * @return bool
      */
     public static function is_closable_in_bulk(int $status): bool {
@@ -196,7 +196,7 @@ class manager {
     }
 
     /**
-     * Le corrige est-il ouvert pour cet etudiant ?
+     * Is the answer key open for this student?
      *
      * @param \stdClass $checkpoint
      * @param \stdClass $result
@@ -207,7 +207,7 @@ class manager {
     }
 
     /**
-     * Demande en attente d'un etudiant dans l'activite, s'il y en a une.
+     * Pending request of a student in the activity, if there is one.
      *
      * @param int $visaid
      * @param int $userid
@@ -227,14 +227,14 @@ class manager {
     }
 
     /**
-     * File d'attente, les etudiants les plus en retard d'abord.
+     * Queue, students who are furthest behind first.
      *
-     * Ordre : position du visa dans la sequence (le visa 1 passe avant le visa 2),
-     * puis demandes urgentes, puis ordre d'arrivee. L'urgence ne departage donc
-     * que les demandes portant sur le meme visa.
+     * Order: position of the sign-off in the sequence (sign-off 1 comes before sign-off 2),
+     * then urgent requests, then arrival order. Urgency therefore only ranks
+     * requests for the same sign-off.
      *
      * @param int $visaid
-     * @return \stdClass[] demandes indexees par id
+     * @return \stdClass[] requests indexed by id
      */
     public static function queue(int $visaid): array {
         global $DB;
@@ -252,12 +252,12 @@ class manager {
     }
 
     /**
-     * Demande de visa par l'etudiant.
+     * Sign-off request by the student.
      *
      * @param \stdClass $visa
      * @param \stdClass $checkpoint
      * @param int $userid
-     * @return string code de resultat : ok, urgent, closed, revealed, done, already
+     * @return string result code: ok, urgent, closed, revealed, done, already
      */
     public static function request(\stdClass $visa, \stdClass $checkpoint, int $userid): string {
         global $DB;
@@ -276,7 +276,7 @@ class manager {
             if ((int)$pending->checkpointid === (int)$checkpoint->id) {
                 return 'already';
             }
-            // Une seule demande a la fois : la demande en cours devient urgente.
+            // One request at a time: the current request becomes urgent.
             $DB->set_field('visa_request', 'urgent', 1, ['id' => $pending->id]);
             return 'urgent';
         }
@@ -298,7 +298,7 @@ class manager {
     }
 
     /**
-     * Etat de repli d'un resultat quand sa demande disparait sans decision.
+     * Fallback status of a result when its request disappears without a decision.
      *
      * @param \stdClass $result
      * @return int
@@ -308,10 +308,10 @@ class manager {
     }
 
     /**
-     * Cloture une demande en attente sans consommer d'essai.
+     * Closes a pending request without using an attempt.
      *
      * @param \stdClass $request
-     * @param int $status etat final de la demande
+     * @param int $status final status of the request
      * @param int $byuserid
      */
     public static function close_request(\stdClass $request, int $status, int $byuserid): void {
@@ -332,18 +332,18 @@ class manager {
     }
 
     /**
-     * Decision de l'enseignant sur un etudiant et un point de controle.
+     * Teacher decision for a student and a checkpoint.
      *
-     * S'il existe une demande en attente, elle est traitee ; sinon une ligne
-     * d'historique est creee (visa accorde en passant dans les rangs).
+     * If there is a pending request, it is processed; otherwise a history
+     * row is created (sign-off granted while walking around the class).
      *
      * @param \stdClass $visa
      * @param \stdClass $checkpoint
-     * @param int $userid etudiant
-     * @param bool $validated true = valide, false = a reprendre
+     * @param int $userid student
+     * @param bool $validated true = validated, false = to be redone
      * @param string $comment
-     * @param int $byuserid enseignant
-     * @return bool false si aucune decision n'etait possible
+     * @param int $byuserid teacher
+     * @return bool false if no decision was possible
      */
     public static function decide(
         \stdClass $visa,
@@ -406,20 +406,20 @@ class manager {
     }
 
     /**
-     * Cloture d'office le visa d'un etudiant avec une note saisie par l'enseignant.
+     * Closes the sign-off of a student with a grade entered by the teacher.
      *
-     * Sert pour l'etudiant qui n'a pas demande son visa : la note est attribuee
-     * (0 par defaut), le visa ne peut plus etre demande et le corrige s'ouvre
-     * pour cet etudiant. Un visa deja cloture peut etre cloture a nouveau pour
-     * corriger la note. Aucun essai n'est consomme.
+     * Used for a student who did not request the sign-off: the grade is awarded
+     * (0 by default), the sign-off can no longer be requested and the answer key opens
+     * for this student. A sign-off that is already closed can be closed again to
+     * correct the grade. No attempt is used.
      *
      * @param \stdClass $visa
      * @param \stdClass $checkpoint
-     * @param int $userid etudiant
-     * @param float $points note attribuee, bornee entre 0 et les points du premier essai
+     * @param int $userid student
+     * @param float $points grade awarded, clamped between 0 and the first-attempt points
      * @param string $comment
-     * @param int $byuserid enseignant
-     * @return bool false si le visa est deja valide ou ses essais epuises
+     * @param int $byuserid teacher
+     * @return bool false if the sign-off is already validated or has no attempts left
      */
     public static function close_with_grade(
         \stdClass $visa,
@@ -443,33 +443,33 @@ class manager {
     }
 
     /**
-     * Note un etudiant absent sur un visa.
+     * Marks a student absent for a sign-off.
      *
-     * Le visa est ferme, le corrige s'ouvre pour cet etudiant et le visa sort
-     * du calcul de sa note : ni points obtenus, ni points possibles.
+     * The sign-off is closed, the answer key opens for this student and the sign-off is left
+     * out of the grade: neither points earned nor points available.
      *
      * @param \stdClass $visa
      * @param \stdClass $checkpoint
-     * @param int $userid etudiant
-     * @param int $byuserid enseignant
-     * @return bool false si le visa est deja valide ou ses essais epuises
+     * @param int $userid student
+     * @param int $byuserid teacher
+     * @return bool false if the sign-off is already validated or has no attempts left
      */
     public static function mark_absent(\stdClass $visa, \stdClass $checkpoint, int $userid, int $byuserid): bool {
         return self::close_by_teacher($visa, $checkpoint, $userid, self::R_ABSENT, self::Q_ABSENT, 0.0, '', $byuserid);
     }
 
     /**
-     * Ferme d'office le visa d'un etudiant (cloture avec note ou absence).
+     * Closes the sign-off of a student on the teacher's initiative (closing with a grade or absence).
      *
      * @param \stdClass $visa
      * @param \stdClass $checkpoint
-     * @param int $userid etudiant
-     * @param int $rstatus etat final du resultat
-     * @param int $qstatus etat de la ligne d'historique
+     * @param int $userid student
+     * @param int $rstatus final status of the result
+     * @param int $qstatus status of the history row
      * @param float $points
      * @param string $comment
-     * @param int $byuserid enseignant
-     * @return bool false si le visa est deja valide ou ses essais epuises
+     * @param int $byuserid teacher
+     * @return bool false if the sign-off is already validated or has no attempts left
      */
     protected static function close_by_teacher(
         \stdClass $visa,
@@ -520,15 +520,15 @@ class manager {
     }
 
     /**
-     * Note d'un etudiant sur l'activite, visas « Absent » sortis du calcul.
+     * Grade of a student for the activity, "Absent" sign-offs left out.
      *
-     * Sans absence, la note est la somme des points. Avec des absences, elle est
-     * ramenee au total de l'activite : points obtenus / points possibles hors
-     * visas absents x total. Absent a tous les visas : pas de note.
+     * Without absences, the grade is the sum of the points. With absences, it is
+     * rescaled to the activity total: points earned / points available excluding
+     * absent sign-offs x total. Absent for every sign-off: no grade.
      *
-     * @param \stdClass[] $checkpoints points de controle de l'activite
-     * @param \stdClass[] $results resultats de l'etudiant, indexes par id de point de controle
-     * @return \stdClass points, max, possible, grade (null = pas de note), adjusted
+     * @param \stdClass[] $checkpoints checkpoints of the activity
+     * @param \stdClass[] $results results of the student, indexed by checkpoint id
+     * @return \stdClass points, max, possible, grade (null = no grade), adjusted
      */
     public static function grade_summary(array $checkpoints, array $results): \stdClass {
         $max = 0.0;
@@ -558,7 +558,7 @@ class manager {
     }
 
     /**
-     * Note d'un etudiant sur l'activite (voir grade_summary).
+     * Grade of a student for the activity (see grade_summary).
      *
      * @param int $visaid
      * @param int $userid
@@ -574,7 +574,7 @@ class manager {
     }
 
     /**
-     * Commentaire laisse par l'enseignant a la cloture d'office, s'il y en a un.
+     * Comment left by the teacher when closing manually, if there is one.
      *
      * @param \stdClass $checkpoint
      * @param int $userid
@@ -589,10 +589,10 @@ class manager {
     }
 
     /**
-     * Lit une note saisie a la main ("1,5" ou "1.5").
+     * Reads a grade entered by hand ("1,5" or "1.5").
      *
      * @param string $raw
-     * @return float|null null si la saisie n'est pas un nombre positif ou nul
+     * @return float|null null if the input is not a number greater than or equal to zero
      */
     public static function parse_points(string $raw): ?float {
         $raw = str_replace(',', '.', trim($raw));
@@ -606,7 +606,7 @@ class manager {
     }
 
     /**
-     * Rend un essai a un etudiant (correction d'une erreur de saisie).
+     * Gives an attempt back to a student (fixes a data entry mistake).
      *
      * @param \stdClass $visa
      * @param \stdClass $checkpoint
@@ -628,7 +628,7 @@ class manager {
     }
 
     /**
-     * Remet a zero le visa d'un etudiant (l'historique des demandes est conserve).
+     * Resets the sign-off of a student (the request history is kept).
      *
      * @param \stdClass $visa
      * @param \stdClass $checkpoint
@@ -656,7 +656,7 @@ class manager {
     }
 
     /**
-     * Devoile (ou re-verrouille) le corrige d'un point de controle pour toute la classe.
+     * Reveals (or locks again) the answer key of a checkpoint for the whole class.
      *
      * @param \stdClass $visa
      * @param \stdClass $checkpoint
@@ -679,7 +679,7 @@ class manager {
     }
 
     /**
-     * Total des points d'un etudiant dans l'activite.
+     * Total points of a student in the activity.
      *
      * @param int $visaid
      * @param int $userid
@@ -694,10 +694,10 @@ class manager {
     }
 
     /**
-     * Envoie les notes au carnet de notes.
+     * Sends the grades to the gradebook.
      *
      * @param \stdClass $visa
-     * @param int $userid 0 = tous
+     * @param int $userid 0 = all
      */
     public static function push_grades(\stdClass $visa, int $userid = 0): void {
         global $CFG;
@@ -706,11 +706,11 @@ class manager {
     }
 
     /**
-     * Un repere est-il deja utilise par un autre point de controle du cours ?
+     * Is a marker already used by another checkpoint of the course?
      *
      * @param int $courseid
      * @param string $code
-     * @param int $exceptid point de controle a ignorer
+     * @param int $exceptid checkpoint to ignore
      * @return bool
      */
     public static function code_taken(int $courseid, string $code, int $exceptid = 0): bool {
@@ -720,7 +720,7 @@ class manager {
     }
 
     /**
-     * Propose un repere libre pour un nouveau point de controle (v1, v2...).
+     * Suggests a free marker for a new checkpoint (v1, v2...).
      *
      * @param int $courseid
      * @return string
@@ -734,7 +734,7 @@ class manager {
     }
 
     /**
-     * Supprime un point de controle et tout ce qui en depend.
+     * Deletes a checkpoint and everything that depends on it.
      *
      * @param \stdClass $visa
      * @param \stdClass $checkpoint
@@ -745,17 +745,20 @@ class manager {
         $DB->delete_records('visa_request', ['checkpointid' => $checkpoint->id]);
         $DB->delete_records('visa_result', ['checkpointid' => $checkpoint->id]);
         $DB->delete_records('visa_checkpoint', ['id' => $checkpoint->id]);
+        get_file_storage()->delete_area_files($context->id, 'mod_visa', 'answerkey', $checkpoint->id);
+        get_file_storage()->delete_area_files($context->id, 'mod_visa', 'answerkeyfiles', $checkpoint->id);
+        // Legacy copies kept by the upgrade to version 2026120207.
         get_file_storage()->delete_area_files($context->id, 'mod_visa', 'corrige', $checkpoint->id);
         get_file_storage()->delete_area_files($context->id, 'mod_visa', 'corrigefiles', $checkpoint->id);
         self::push_grades($visa);
     }
 
     /**
-     * Echange la position d'un point de controle avec son voisin.
+     * Swaps the position of a checkpoint with its neighbour.
      *
      * @param \stdClass $visa
      * @param int $checkpointid
-     * @param int $direction -1 = monter, 1 = descendre
+     * @param int $direction -1 = move up, 1 = move down
      */
     public static function move_checkpoint(\stdClass $visa, int $checkpointid, int $direction): void {
         global $DB;

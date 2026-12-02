@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Formulaire de parametrage de l'activite.
+ * Activity settings form.
  *
  * @package    mod_visa
  * @copyright  2026 Saint Joseph La Salle Troyes
@@ -27,7 +27,7 @@ defined('MOODLE_INTERNAL') || die();
 require_once($CFG->dirroot . '/course/moodleform_mod.php');
 
 /**
- * Formulaire de parametrage de l'activite Visas.
+ * Settings form of the sign-off activity.
  *
  * @package    mod_visa
  * @copyright  2026 Saint Joseph La Salle Troyes
@@ -35,7 +35,7 @@ require_once($CFG->dirroot . '/course/moodleform_mod.php');
  */
 class mod_visa_mod_form extends moodleform_mod {
     /**
-     * Definition des champs.
+     * Field definitions.
      */
     public function definition() {
         $mform = $this->_form;

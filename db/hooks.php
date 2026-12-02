@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Abonnements aux hooks de Moodle.
+ * Subscriptions to Moodle hooks.
  *
  * @package    mod_visa
  * @copyright  2026 Saint Joseph La Salle Troyes

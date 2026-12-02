@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Fonctions appelees par Moodle pour le module mod_visa.
+ * Functions called by Moodle for the mod_visa module.
  *
  * @package    mod_visa
  * @copyright  2026 Saint Joseph La Salle Troyes
@@ -25,7 +25,7 @@
 use mod_visa\local\manager;
 
 /**
- * Fonctionnalites prises en charge.
+ * Supported features.
  *
  * @param string $feature
  * @return mixed
@@ -46,7 +46,7 @@ function visa_supports($feature) {
 }
 
 /**
- * Cree une activite.
+ * Creates an activity.
  *
  * @param stdClass $data
  * @param mod_visa_mod_form|null $mform
@@ -63,7 +63,7 @@ function visa_add_instance($data, $mform = null) {
 }
 
 /**
- * Met a jour une activite.
+ * Updates an activity.
  *
  * @param stdClass $data
  * @param mod_visa_mod_form|null $mform
@@ -80,7 +80,7 @@ function visa_update_instance($data, $mform = null) {
 }
 
 /**
- * Supprime une activite et ses donnees.
+ * Deletes an activity and its data.
  *
  * @param int $id
  * @return bool
@@ -100,7 +100,7 @@ function visa_delete_instance($id) {
 }
 
 /**
- * Cree ou met a jour l'element du carnet de notes.
+ * Creates or updates the gradebook item.
  *
  * @param stdClass $visa
  * @param mixed $grades
@@ -129,7 +129,7 @@ function visa_grade_item_update($visa, $grades = null) {
 }
 
 /**
- * Supprime l'element du carnet de notes.
+ * Deletes the gradebook item.
  *
  * @param stdClass $visa
  * @return int
@@ -141,13 +141,13 @@ function visa_grade_item_delete($visa) {
 }
 
 /**
- * Notes des etudiants pour le carnet de notes.
+ * Student grades for the gradebook.
  *
- * Seuls les etudiants ayant au moins un resultat recoivent une note ; des qu'un
- * corrige est devoile a la classe, tous les inscrits en recoivent une (0 par defaut).
+ * Only students with at least one result get a grade; as soon as an
+ * answer key is revealed to the class, every enrolled student gets one (0 by default).
  *
  * @param stdClass $visa
- * @param int $userid 0 = tous
+ * @param int $userid 0 = all
  * @return array
  */
 function visa_get_user_grades($visa, $userid = 0) {
@@ -167,7 +167,7 @@ function visa_get_user_grades($visa, $userid = 0) {
     $checkpoints = manager::checkpoints($visa->id);
     $grades = [];
     foreach ($byuser as $uid => $results) {
-        // Les visas « Absent » sortent du calcul : la note est ramenee au total de l'activite.
+        // Sign-offs marked "Absent" are left out: the grade is rescaled to the activity total.
         $summary = manager::grade_summary($checkpoints, $results);
         $grades[$uid] = (object)[
             'userid' => $uid,
@@ -194,10 +194,10 @@ function visa_get_user_grades($visa, $userid = 0) {
 }
 
 /**
- * Recalcule les notes du carnet.
+ * Recalculates the gradebook grades.
  *
  * @param stdClass $visa
- * @param int $userid 0 = tous
+ * @param int $userid 0 = all
  * @param bool $nullifnone
  */
 function visa_update_grades($visa, $userid = 0, $nullifnone = true) {
@@ -218,7 +218,7 @@ function visa_update_grades($visa, $userid = 0, $nullifnone = true) {
 }
 
 /**
- * Sert les fichiers des corriges, uniquement si le corrige est ouvert pour l'utilisateur.
+ * Serves the answer key files, only if the answer key is open for the user.
  *
  * @param stdClass $course
  * @param stdClass $cm
@@ -231,7 +231,7 @@ function visa_update_grades($visa, $userid = 0, $nullifnone = true) {
  */
 function visa_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = []) {
     global $DB, $USER;
-    if ($context->contextlevel != CONTEXT_MODULE || !in_array($filearea, ['corrige', 'corrigefiles'])) {
+    if ($context->contextlevel != CONTEXT_MODULE || !in_array($filearea, ['answerkey', 'answerkeyfiles'])) {
         return false;
     }
     require_login($course, false, $cm);
@@ -255,16 +255,16 @@ function visa_pluginfile($course, $cm, $context, $filearea, $args, $forcedownloa
     if (!$file || $file->is_directory()) {
         return false;
     }
-    if ($filearea === 'corrigefiles') {
-        // Les pieces jointes du corrige sont toujours telechargees.
+    if ($filearea === 'answerkeyfiles') {
+        // Answer key attachments are always downloaded.
         $forcedownload = true;
     }
-    // Pas de cache partage : l'acces depend de l'etat du visa.
+    // No shared cache: access depends on the sign-off status.
     send_stored_file($file, 0, 0, $forcedownload, $options);
 }
 
 /**
- * Remise a zero du cours : supprime demandes et resultats.
+ * Course reset: deletes requests and results.
  *
  * @param stdClass $data
  * @return array
@@ -290,7 +290,7 @@ function visa_reset_userdata($data) {
 }
 
 /**
- * Case a cocher dans le formulaire de reinitialisation du cours.
+ * Checkbox in the course reset form.
  *
  * @param MoodleQuickForm $mform
  */
@@ -300,7 +300,7 @@ function visa_reset_course_form_definition(&$mform) {
 }
 
 /**
- * Valeurs par defaut de la reinitialisation.
+ * Default values for the reset.
  *
  * @param stdClass $course
  * @return array

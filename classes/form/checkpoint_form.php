@@ -23,7 +23,7 @@ defined('MOODLE_INTERNAL') || die();
 require_once($CFG->libdir . '/formslib.php');
 
 /**
- * Formulaire d'un point de controle.
+ * Checkpoint form.
  *
  * @package    mod_visa
  * @copyright  2026 Saint Joseph La Salle Troyes
@@ -31,7 +31,7 @@ require_once($CFG->libdir . '/formslib.php');
  */
 class checkpoint_form extends \moodleform {
     /**
-     * Options de l'editeur du corrige.
+     * Options of the answer key editor.
      *
      * @param \context_module $context
      * @return array
@@ -49,7 +49,7 @@ class checkpoint_form extends \moodleform {
     }
 
     /**
-     * Options de la zone des pieces jointes du corrige.
+     * Options of the answer key attachments area.
      *
      * @param \context_module $context
      * @return array
@@ -66,7 +66,7 @@ class checkpoint_form extends \moodleform {
     }
 
     /**
-     * Definition des champs.
+     * Field definitions.
      */
     protected function definition() {
         $mform = $this->_form;
@@ -103,28 +103,28 @@ class checkpoint_form extends \moodleform {
 
         $mform->addElement(
             'editor',
-            'corrige_editor',
-            get_string('corrige', 'visa'),
+            'answerkey_editor',
+            get_string('answerkey', 'visa'),
             null,
             $this->_customdata['editoroptions']
         );
-        $mform->setType('corrige_editor', PARAM_RAW);
-        $mform->addHelpButton('corrige_editor', 'corrige', 'visa');
+        $mform->setType('answerkey_editor', PARAM_RAW);
+        $mform->addHelpButton('answerkey_editor', 'answerkey', 'visa');
 
         $mform->addElement(
             'filemanager',
-            'corrigefiles_filemanager',
-            get_string('corrigefiles', 'visa'),
+            'answerkeyfiles_filemanager',
+            get_string('answerkeyfiles', 'visa'),
             null,
             $this->_customdata['fileoptions']
         );
-        $mform->addHelpButton('corrigefiles_filemanager', 'corrigefiles', 'visa');
+        $mform->addHelpButton('answerkeyfiles_filemanager', 'answerkeyfiles', 'visa');
 
         $this->add_action_buttons();
     }
 
     /**
-     * Controle du bareme.
+     * Scale validation.
      *
      * @param array $data
      * @param array $files

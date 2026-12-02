@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Chaines de langue du module mod_visa (en).
+ * Language strings of the mod_visa module (en).
  *
  * @package    mod_visa
  * @copyright  2026 Saint Joseph La Salle Troyes
@@ -31,6 +31,12 @@ $string['absentinfo'] = 'You were absent: this sign-off does not count in your g
 $string['absentquick'] = 'ABS';
 $string['addcheckpoint'] = 'Add a checkpoint';
 $string['alreadydecided'] = 'This request has already been handled.';
+$string['answerkey'] = 'Answer key';
+$string['answerkey_help'] = 'Answer key of the exercise. It is only sent to the student once the sign-off is validated, attempts have run out, the teacher has closed the sign-off, or the key has been revealed to the class.';
+$string['answerkeyfiles'] = 'Answer key attachments';
+$string['answerkeyfiles_help'] = 'Downloadable files attached to the answer key (PDF, spreadsheet, drawing…), 20 at most. They are locked like the answer key: the student can neither see nor download them until the answer key is open for them.';
+$string['answerkeyfilescount'] = '{$a} attachment(s)';
+$string['answerkeylocked'] = 'Answer key locked: it will open once your sign-off has been handled.';
 $string['attempt'] = 'Attempt';
 $string['attemptgivenback'] = 'One attempt has been given back.';
 $string['attemptpoints'] = 'Attempt {$a->n}: {$a->points}';
@@ -72,12 +78,6 @@ $string['confirmdeletecp'] = 'Delete checkpoint "{$a}"? Its requests, results an
 $string['confirmreset'] = 'Reset this sign-off for this student? Attempts and points for this sign-off will be cleared; the request history is kept.';
 $string['confirmreveal'] = 'Reveal the answer key of "{$a}" to the whole class? Pending requests on this sign-off will be closed without using an attempt, and sign-offs not validated will stay at 0.';
 $string['confirmrevealall'] = 'Reveal all answer keys to the whole class? Pending requests will be closed without using an attempt, and sign-offs not validated will stay at 0.';
-$string['corrige'] = 'Answer key';
-$string['corrige_help'] = 'Answer key of the exercise. It is only sent to the student once the sign-off is validated, attempts have run out, the teacher has closed the sign-off, or the key has been revealed to the class.';
-$string['corrigefiles'] = 'Answer key attachments';
-$string['corrigefiles_help'] = 'Downloadable files attached to the answer key (PDF, spreadsheet, drawing…), 20 at most. They are locked like the answer key: the student can neither see nor download them until the answer key is open for them.';
-$string['corrigefilescount'] = '{$a} attachment(s)';
-$string['corrigelocked'] = 'Answer key locked: it will open once your sign-off has been handled.';
 $string['decidedat'] = 'Handled on';
 $string['decidedby'] = 'By';
 $string['decision'] = 'Decision';
@@ -98,9 +98,9 @@ $string['memo_help'] = 'Questions to ask and points to check. Shown in the queue
 $string['modulename'] = 'Visas';
 $string['modulename_help'] = 'The Visas activity tracks oral sign-offs at the checkpoints of a lesson sequence: the student requests a sign-off, the teacher handles it from a queue, and the answer key of the exercise only opens once the sign-off has been handled.';
 $string['modulenameplural'] = 'Visas';
+$string['noanswerkey'] = 'No answer key has been provided for this sign-off.';
 $string['nocheckpoints'] = 'No sign-off has been defined yet.';
 $string['nocheckpointsteacher'] = 'No checkpoint yet. Add them in the "Checkpoints" tab.';
-$string['nocorrige'] = 'No answer key has been provided for this sign-off.';
 $string['nohistory'] = 'No request for this sign-off.';
 $string['nostudents'] = 'No student enrolled in this course.';
 $string['openrequests'] = 'Open requests';

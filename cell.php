@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Detail d'une case de la grille : etat, historique et actions de l'enseignant.
+ * Details of a grid cell: status, history and teacher actions.
  *
  * @package    mod_visa
  * @copyright  2026 Saint Joseph La Salle Troyes
@@ -91,7 +91,7 @@ if (!in_array($status, [manager::R_VALIDATED, manager::R_CLOSED, manager::R_ABSE
     echo ui::form($cm, 'decide', $hidden, $inner, 'grid', 'mb-3');
 }
 if (!in_array($status, [manager::R_VALIDATED, manager::R_EXHAUSTED])) {
-    // Cloture d'office : note saisie a la main (0 par defaut), visa ferme, corrige ouvert.
+    // Manual closing: grade entered by hand (0 by default), sign-off closed, answer key open.
     $isclosed = $status === manager::R_CLOSED;
     $inner = html_writer::tag('h4', get_string($isclosed ? 'closeedit' : 'closetitle', 'visa'), ['class' => 'h6']);
     $inner .= html_writer::div(get_string('closehelp', 'visa'), 'small text-muted mb-2');

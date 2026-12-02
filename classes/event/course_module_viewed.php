@@ -17,7 +17,7 @@
 namespace mod_visa\event;
 
 /**
- * Consultation de l'activite.
+ * Activity viewed.
  *
  * @package    mod_visa
  * @copyright  2026 Saint Joseph La Salle Troyes
@@ -25,7 +25,7 @@ namespace mod_visa\event;
  */
 class course_module_viewed extends \core\event\course_module_viewed {
     /**
-     * Initialise l'evenement.
+     * Initialises the event.
      */
     protected function init() {
         $this->data['crud'] = 'r';
@@ -34,7 +34,7 @@ class course_module_viewed extends \core\event\course_module_viewed {
     }
 
     /**
-     * Correspondance pour la restauration.
+     * Mapping used by restore.
      *
      * @return array
      */

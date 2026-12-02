@@ -20,7 +20,7 @@ use core\hook\output\before_footer_html_generation;
 use mod_visa\local\inline;
 
 /**
- * Branche l'affichage des visas dans les pages du cours.
+ * Hooks the sign-off display into the course pages.
  *
  * @package    mod_visa
  * @copyright  2026 Saint Joseph La Salle Troyes
@@ -28,8 +28,8 @@ use mod_visa\local\inline;
  */
 class hook_callbacks {
     /**
-     * Sur les pages d'un cours qui contient une activite Visas, charge le script
-     * qui remplace les reperes [[visa:code]] par le bloc du visa.
+     * On the pages of a course that contains a sign-off activity, loads the script
+     * that replaces the [[visa:code]] markers with the sign-off block.
      *
      * @param before_footer_html_generation $hook
      */

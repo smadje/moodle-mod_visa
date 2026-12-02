@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Chaines de langue du module mod_visa (fr).
+ * Language strings of the mod_visa module (fr).
  *
  * @package    mod_visa
  * @copyright  2026 Saint Joseph La Salle Troyes
@@ -31,6 +31,12 @@ $string['absentinfo'] = 'Tu étais absent : ce visa ne compte pas dans ta note. 
 $string['absentquick'] = 'ABS';
 $string['addcheckpoint'] = 'Ajouter un point de contrôle';
 $string['alreadydecided'] = 'Cette demande a déjà été traitée.';
+$string['answerkey'] = 'Corrigé';
+$string['answerkey_help'] = 'Corrigé de l\'exercice sous visa. Il n\'est envoyé à l\'étudiant qu\'une fois son visa validé, ses essais épuisés, son visa clôturé par l\'enseignant ou le corrigé dévoilé à la classe.';
+$string['answerkeyfiles'] = 'Pièces jointes du corrigé';
+$string['answerkeyfiles_help'] = 'Fichiers à télécharger joints au corrigé (PDF, classeur, plan…), 20 au maximum. Ils sont verrouillés comme le corrigé : l\'étudiant ne peut les voir ni les télécharger tant que le corrigé n\'est pas ouvert pour lui.';
+$string['answerkeyfilescount'] = '{$a} pièce(s) jointe(s)';
+$string['answerkeylocked'] = 'Corrigé verrouillé : il s\'ouvrira quand ton visa sera traité.';
 $string['attempt'] = 'Essai';
 $string['attemptgivenback'] = 'Un essai a été rendu.';
 $string['attemptpoints'] = 'Essai {$a->n} : {$a->points}';
@@ -72,12 +78,6 @@ $string['confirmdeletecp'] = 'Supprimer le point de contrôle « {$a} » ? Les d
 $string['confirmreset'] = 'Remettre ce visa à zéro pour cet étudiant ? Ses essais et ses points sur ce visa seront effacés ; l\'historique des demandes est conservé.';
 $string['confirmreveal'] = 'Dévoiler à toute la classe le corrigé de « {$a} » ? Les demandes en attente sur ce visa seront clôturées sans consommer d\'essai, et les visas non validés resteront à 0.';
 $string['confirmrevealall'] = 'Dévoiler tous les corrigés à toute la classe ? Les demandes en attente seront clôturées sans consommer d\'essai, et les visas non validés resteront à 0.';
-$string['corrige'] = 'Corrigé';
-$string['corrige_help'] = 'Corrigé de l\'exercice sous visa. Il n\'est envoyé à l\'étudiant qu\'une fois son visa validé, ses essais épuisés, son visa clôturé par l\'enseignant ou le corrigé dévoilé à la classe.';
-$string['corrigefiles'] = 'Pièces jointes du corrigé';
-$string['corrigefiles_help'] = 'Fichiers à télécharger joints au corrigé (PDF, classeur, plan…), 20 au maximum. Ils sont verrouillés comme le corrigé : l\'étudiant ne peut les voir ni les télécharger tant que le corrigé n\'est pas ouvert pour lui.';
-$string['corrigefilescount'] = '{$a} pièce(s) jointe(s)';
-$string['corrigelocked'] = 'Corrigé verrouillé : il s\'ouvrira quand ton visa sera traité.';
 $string['decidedat'] = 'Traité le';
 $string['decidedby'] = 'Par';
 $string['decision'] = 'Décision';
@@ -98,9 +98,9 @@ $string['memo_help'] = 'Questions à poser et points à vérifier. Ce texte s\'a
 $string['modulename'] = 'Visas';
 $string['modulename_help'] = 'L\'activité Visas numérise les visas oraux aux points de contrôle d\'une séquence : l\'étudiant demande son visa, l\'enseignant le traite depuis une file d\'attente, et le corrigé de l\'exercice ne s\'ouvre qu\'une fois le visa traité.';
 $string['modulenameplural'] = 'Visas';
+$string['noanswerkey'] = 'Aucun corrigé n\'a été déposé pour ce visa.';
 $string['nocheckpoints'] = 'Aucun visa n\'est encore défini pour cette séquence.';
 $string['nocheckpointsteacher'] = 'Aucun point de contrôle pour l\'instant. Ajoute-les dans l\'onglet « Points de contrôle ».';
-$string['nocorrige'] = 'Aucun corrigé n\'a été déposé pour ce visa.';
 $string['nohistory'] = 'Aucune demande pour ce visa.';
 $string['nostudents'] = 'Aucun étudiant inscrit dans ce cours.';
 $string['openrequests'] = 'Ouvrir les demandes';

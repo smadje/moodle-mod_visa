@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Tache de restauration de l'activite Visas.
+ * Restore task for the sign-off activity.
  *
  * @package    mod_visa
  * @copyright  2026 Saint Joseph La Salle Troyes
@@ -27,36 +27,36 @@ defined('MOODLE_INTERNAL') || die();
 require_once($CFG->dirroot . '/mod/visa/backup/moodle2/restore_visa_stepslib.php');
 
 /**
- * Tache de restauration de l'activite Visas.
+ * Restore task for the sign-off activity.
  */
 class restore_visa_activity_task extends restore_activity_task {
     /**
-     * Pas de reglage particulier.
+     * No specific settings.
      */
     protected function define_my_settings() {
     }
 
     /**
-     * Etapes de la restauration.
+     * Restore steps.
      */
     protected function define_my_steps() {
         $this->add_step(new restore_visa_activity_structure_step('visa_structure', 'visa.xml'));
     }
 
     /**
-     * Contenus a decoder.
+     * Contents to decode.
      *
      * @return array
      */
     public static function define_decode_contents() {
         return [
             new restore_decode_content('visa', ['intro'], 'visa'),
-            new restore_decode_content('visa_checkpoint', ['corrige'], 'visa_checkpoint'),
+            new restore_decode_content('visa_checkpoint', ['answerkey'], 'visa_checkpoint'),
         ];
     }
 
     /**
-     * Regles de decodage des liens.
+     * Link decoding rules.
      *
      * @return array
      */
@@ -68,7 +68,7 @@ class restore_visa_activity_task extends restore_activity_task {
     }
 
     /**
-     * Regles de restauration des journaux.
+     * Log restore rules.
      *
      * @return array
      */
