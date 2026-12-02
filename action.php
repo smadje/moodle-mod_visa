@@ -136,6 +136,81 @@ switch ($action) {
         $message = get_string('resultreset', 'visa');
         break;
 
+    case 'close':
+        require_capability('mod/visa:grant', $context);
+        if (!$checkpoint || !$userid) {
+            throw new moodle_exception('invalidparameter', 'debug');
+        }
+        if (!is_enrolled($context, $userid)) {
+            throw new moodle_exception('usernotincourse');
+        }
+        if ($back !== 'cell' && $tab === 'grid') {
+            // Cloture depuis la grille : on revient sur la ligne de l'etudiant.
+            $return->set_anchor('mod-visa-u' . $userid);
+        }
+        if (optional_param('absent', 0, PARAM_BOOL)) {
+            // Bouton ABS : visa ferme, corrige ouvert, visa sorti du calcul de la note.
+            if (manager::mark_absent($visa, $checkpoint, $userid, $USER->id)) {
+                $message = get_string('absentdone', 'visa', [
+                    'name' => fullname(core_user::get_user($userid, '*', MUST_EXIST)),
+                    'visa' => format_string($checkpoint->name),
+                ]);
+            } else {
+                $message = get_string('alreadydecided', 'visa');
+                $type = notification::NOTIFY_WARNING;
+            }
+            break;
+        }
+        $points = manager::parse_points(optional_param('points', '0', PARAM_RAW_TRIMMED));
+        if ($points === null) {
+            $message = get_string('closepointsinvalid', 'visa');
+            $type = notification::NOTIFY_ERROR;
+            break;
+        }
+        $comment = optional_param('comment', '', PARAM_TEXT);
+        if (manager::close_with_grade($visa, $checkpoint, $userid, $points, $comment, $USER->id)) {
+            $message = get_string('closedone', 'visa', [
+                'name' => fullname(core_user::get_user($userid, '*', MUST_EXIST)),
+                'visa' => format_string($checkpoint->name),
+                'points' => manager::format_points((float)manager::result($checkpoint, $userid)->points),
+            ]);
+        } else {
+            $message = get_string('alreadydecided', 'visa');
+            $type = notification::NOTIFY_WARNING;
+        }
+        break;
+
+    case 'closegroup':
+        require_capability('mod/visa:grant', $context);
+        if (!$checkpoint) {
+            throw new moodle_exception('invalidparameter', 'debug');
+        }
+        $return = new moodle_url('/mod/visa/view.php', ['id' => $cm->id, 'tab' => 'grid']);
+        $points = manager::parse_points(optional_param('points', '0', PARAM_RAW_TRIMMED));
+        if ($points === null) {
+            $return = new moodle_url('/mod/visa/closegroup.php', ['id' => $cm->id, 'cp' => $checkpoint->id]);
+            $message = get_string('closepointsinvalid', 'visa');
+            $type = notification::NOTIFY_ERROR;
+            break;
+        }
+        $comment = optional_param('comment', '', PARAM_TEXT);
+        $closed = 0;
+        foreach (optional_param_array('users', [], PARAM_INT) as $targetid) {
+            // Seuls les visas ni termines ni en attente dans la file sont clotures en groupe.
+            if (!is_enrolled($context, $targetid, 'mod/visa:request')
+                    || !manager::is_closable_in_bulk((int)manager::result($checkpoint, $targetid)->status)) {
+                continue;
+            }
+            if (manager::close_with_grade($visa, $checkpoint, $targetid, $points, $comment, $USER->id)) {
+                $closed++;
+            }
+        }
+        $message = get_string('closegroupdone', 'visa', $closed);
+        if ($closed === 0) {
+            $type = notification::NOTIFY_WARNING;
+        }
+        break;
+
     case 'reveal':
     case 'unreveal':
         require_capability('mod/visa:grant', $context);

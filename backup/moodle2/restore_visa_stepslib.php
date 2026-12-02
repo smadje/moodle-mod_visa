@@ -109,5 +109,6 @@ class restore_visa_activity_structure_step extends restore_activity_structure_st
     protected function after_execute() {
         $this->add_related_files('mod_visa', 'intro', null);
         $this->add_related_files('mod_visa', 'corrige', 'visa_checkpoint');
+        $this->add_related_files('mod_visa', 'corrigefiles', 'visa_checkpoint');
     }
 }
