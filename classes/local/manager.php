@@ -747,9 +747,6 @@ class manager {
         $DB->delete_records('visa_checkpoint', ['id' => $checkpoint->id]);
         get_file_storage()->delete_area_files($context->id, 'mod_visa', 'answerkey', $checkpoint->id);
         get_file_storage()->delete_area_files($context->id, 'mod_visa', 'answerkeyfiles', $checkpoint->id);
-        // Legacy copies kept by the upgrade to version 2026120207.
-        get_file_storage()->delete_area_files($context->id, 'mod_visa', 'corrige', $checkpoint->id);
-        get_file_storage()->delete_area_files($context->id, 'mod_visa', 'corrigefiles', $checkpoint->id);
         self::push_grades($visa);
     }
 
