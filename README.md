@@ -6,7 +6,7 @@ A Moodle activity module that manages **oral checkpoints ("sign-offs", *visas* i
 teaching sequence: the student requests a sign-off from the course page, the teacher validates it
 orally, and the answer key of the exercise only opens once the sign-off has been processed.
 
-Current version: **1.0-beta5** (Moodle 5.0 or later).
+Current version: **1.0.0** (Moodle 5.0 to 5.3).
 
 ## How it works
 
@@ -166,6 +166,7 @@ English and French strings are included.
 
 ## Changelog
 
+- **1.0.0**: first stable release. Tested on Moodle 5.0 to 5.3, with PostgreSQL and MariaDB.
 - **1.0-beta5**: code comments and internal names in English (the answer key fields and file
   areas are renamed), English README, Moodle coding style. No functional change.
 - **1.0-beta4**: queue sorted by sign-off order, to serve the students who are furthest behind
