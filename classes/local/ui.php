@@ -285,13 +285,13 @@ class ui {
 
         if (trim((string)$checkpoint->expected) !== '') {
             $body .= html_writer::div(
-                html_writer::tag('strong', get_string('expected', 'visa') . ' : ') .
+                html_writer::tag('strong', get_string('labelcolon', 'visa', get_string('expected', 'visa')) . ' ') .
                 format_text($checkpoint->expected, FORMAT_PLAIN, ['context' => $context]),
                 'mb-2'
             );
         }
         $body .= html_writer::div(
-            get_string('scale', 'visa') . ' : ' . self::scale_text($checkpoint),
+            get_string('labelcolon', 'visa', get_string('scale', 'visa')) . ' ' . self::scale_text($checkpoint),
             'small text-muted mb-2'
         );
 
@@ -313,7 +313,7 @@ class ui {
             $closing = manager::closing_comment($checkpoint, $userid);
             if ($closing !== '') {
                 $body .= html_writer::div(
-                    html_writer::tag('strong', get_string('teachercomment', 'visa') . ' : ') .
+                    html_writer::tag('strong', get_string('labelcolon', 'visa', get_string('teachercomment', 'visa')) . ' ') .
                     format_text($closing, FORMAT_PLAIN, ['context' => $context]),
                     'alert alert-info py-2 mb-2'
                 );
@@ -343,7 +343,7 @@ class ui {
                 $last = reset($last);
                 if ($last && trim((string)$last->comment) !== '') {
                     $body .= html_writer::div(
-                        html_writer::tag('strong', get_string('teachercomment', 'visa') . ' : ') .
+                        html_writer::tag('strong', get_string('labelcolon', 'visa', get_string('teachercomment', 'visa')) . ' ') .
                         format_text($last->comment, FORMAT_PLAIN, ['context' => $context]),
                         'alert alert-info py-2 mb-2'
                     );

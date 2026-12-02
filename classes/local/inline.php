@@ -118,7 +118,7 @@ class inline {
         }
         $body = html_writer::div($head, 'd-flex flex-wrap align-items-center gap-1 mb-2');
         $body .= html_writer::div(
-            get_string('scale', 'visa') . ' : ' . ui::scale_text($checkpoint),
+            get_string('labelcolon', 'visa', get_string('scale', 'visa')) . ' ' . ui::scale_text($checkpoint),
             'small text-muted mb-2'
         );
         $queueurl = new moodle_url('/mod/visa/view.php', ['id' => $cm->id, 'tab' => 'queue']);

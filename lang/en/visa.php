@@ -90,6 +90,7 @@ $string['expected_help'] = 'What the student must be able to present to get the 
 $string['giveback'] = 'Give back one attempt';
 $string['gradeadjusted'] = 'Rescaled grade (absence): "Absent" sign-offs do not count.';
 $string['history'] = 'History';
+$string['labelcolon'] = '{$a}:';
 $string['marker'] = 'Marker to write in the course material';
 $string['markerinfo'] = 'To show a sign-off in the course material, write its marker where you want it in a "Text and media area", under the exercise. The request button, the status and the answer key will show there, without the student leaving the course page.';
 $string['markerunknown'] = 'Unknown sign-off marker: "{$a}". Check the marker in the "Checkpoints" tab of the Visas activity. (Only teachers see this message.)';

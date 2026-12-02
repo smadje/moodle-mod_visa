@@ -62,9 +62,12 @@ $summary = ui::badge($status);
 $summary .= ' ' . get_string('attemptsusedof', 'visa', ['used' => $result->attemptsused, 'max' => count($scale)]);
 $summary .= ' · ' . get_string('pointsobtained', 'visa', manager::format_points((float)$result->points));
 echo html_writer::div($summary, 'mb-2');
-echo html_writer::div(get_string('scale', 'visa') . ' : ' . ui::scale_text($checkpoint), 'small text-muted mb-3');
+echo html_writer::div(
+    get_string('labelcolon', 'visa', get_string('scale', 'visa')) . ' ' . ui::scale_text($checkpoint),
+    'small text-muted mb-3'
+);
 if (trim((string)$checkpoint->memo) !== '') {
-    echo html_writer::div(html_writer::tag('strong', get_string('memo', 'visa') . ' : ') .
+    echo html_writer::div(html_writer::tag('strong', get_string('labelcolon', 'visa', get_string('memo', 'visa')) . ' ') .
         format_text($checkpoint->memo, FORMAT_PLAIN, ['context' => $context]), 'alert alert-secondary');
 }
 
