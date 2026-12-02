@@ -231,7 +231,7 @@ function visa_update_grades($visa, $userid = 0, $nullifnone = true) {
  */
 function visa_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = []) {
     global $DB, $USER;
-    if ($context->contextlevel != CONTEXT_MODULE || !in_array($filearea, ['corrige', 'corrigefiles'])) {
+    if ($context->contextlevel != CONTEXT_MODULE || !in_array($filearea, ['answerkey', 'answerkeyfiles'])) {
         return false;
     }
     require_login($course, false, $cm);
@@ -255,7 +255,7 @@ function visa_pluginfile($course, $cm, $context, $filearea, $args, $forcedownloa
     if (!$file || $file->is_directory()) {
         return false;
     }
-    if ($filearea === 'corrigefiles') {
+    if ($filearea === 'answerkeyfiles') {
         // Answer key attachments are always downloaded.
         $forcedownload = true;
     }

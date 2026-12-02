@@ -129,8 +129,8 @@ class inline {
         ), 'mb-2');
         $body .= html_writer::tag(
             'details',
-            html_writer::tag('summary', get_string('corrige', 'visa')) .
-            html_writer::div(ui::corrige_html($checkpoint, $context), 'mod-visa-corrige border-top pt-2 mt-2')
+            html_writer::tag('summary', get_string('answerkey', 'visa')) .
+            html_writer::div(ui::answerkey_html($checkpoint, $context), 'mod-visa-answerkey border-top pt-2 mt-2')
         );
         return html_writer::div(html_writer::div($body, 'card-body'), 'card mb-3 border-secondary');
     }

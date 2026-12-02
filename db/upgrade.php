@@ -60,5 +60,43 @@ function xmldb_visa_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026120206, 'visa');
     }
 
+    if ($oldversion < 2026120207) {
+        // English names for the answer key: fields "corrige" and "corrigeformat" are renamed
+        // and the files of the "corrige" and "corrigefiles" areas are copied to the new areas.
+        $table = new xmldb_table('visa_checkpoint');
+        $field = new xmldb_field('corrige', XMLDB_TYPE_TEXT, null, null, null, null, null, 'scale');
+        if ($dbman->field_exists($table, $field) && !$dbman->field_exists($table, 'answerkey')) {
+            $dbman->rename_field($table, $field, 'answerkey');
+        }
+        $field = new xmldb_field('corrigeformat', XMLDB_TYPE_INTEGER, '4', null, XMLDB_NOTNULL, null, '1', 'answerkey');
+        if ($dbman->field_exists($table, $field) && !$dbman->field_exists($table, 'answerkeyformat')) {
+            $dbman->rename_field($table, $field, 'answerkeyformat');
+        }
+
+        // The old files are kept as a safety net: they are no longer used and can be removed later.
+        $fs = get_file_storage();
+        foreach (['corrige' => 'answerkey', 'corrigefiles' => 'answerkeyfiles'] as $oldarea => $newarea) {
+            $fileids = $DB->get_fieldset_select('files', 'id', 'component = ? AND filearea = ?', ['mod_visa', $oldarea]);
+            foreach ($fileids as $fileid) {
+                $file = $fs->get_file_by_id($fileid);
+                if (!$file || $file->is_directory()) {
+                    continue;
+                }
+                $exists = $fs->file_exists(
+                    $file->get_contextid(),
+                    'mod_visa',
+                    $newarea,
+                    $file->get_itemid(),
+                    $file->get_filepath(),
+                    $file->get_filename()
+                );
+                if (!$exists) {
+                    $fs->create_file_from_storedfile(['filearea' => $newarea], $file);
+                }
+            }
+        }
+        upgrade_mod_savepoint(true, 2026120207, 'visa');
+    }
+
     return true;
 }

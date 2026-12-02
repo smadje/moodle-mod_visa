@@ -72,6 +72,12 @@ class restore_visa_activity_structure_step extends restore_activity_structure_st
         $data = (object)$data;
         $oldid = $data->id;
         $data->visaid = $this->get_new_parentid('visa');
+        if (property_exists($data, 'corrige')) {
+            // Backups made before version 2026120207 use the legacy field names.
+            $data->answerkey = $data->answerkey ?? $data->corrige;
+            $data->answerkeyformat = $data->answerkeyformat ?? ($data->corrigeformat ?? FORMAT_HTML);
+            unset($data->corrige, $data->corrigeformat);
+        }
         if (!$this->get_setting_value('userinfo')) {
             // Without student data, the answer key starts locked again.
             $data->revealed = 0;
@@ -118,7 +124,29 @@ class restore_visa_activity_structure_step extends restore_activity_structure_st
      */
     protected function after_execute() {
         $this->add_related_files('mod_visa', 'intro', null);
+        $this->add_related_files('mod_visa', 'answerkey', 'visa_checkpoint');
+        $this->add_related_files('mod_visa', 'answerkeyfiles', 'visa_checkpoint');
+
+        // Backups made before version 2026120207 use the legacy file areas: their files are moved to the new ones.
         $this->add_related_files('mod_visa', 'corrige', 'visa_checkpoint');
         $this->add_related_files('mod_visa', 'corrigefiles', 'visa_checkpoint');
+        $fs = get_file_storage();
+        $contextid = $this->task->get_contextid();
+        foreach (['corrige' => 'answerkey', 'corrigefiles' => 'answerkeyfiles'] as $oldarea => $newarea) {
+            foreach ($fs->get_area_files($contextid, 'mod_visa', $oldarea, false, 'id', false) as $file) {
+                $exists = $fs->file_exists(
+                    $contextid,
+                    'mod_visa',
+                    $newarea,
+                    $file->get_itemid(),
+                    $file->get_filepath(),
+                    $file->get_filename()
+                );
+                if (!$exists) {
+                    $fs->create_file_from_storedfile(['filearea' => $newarea], $file);
+                }
+            }
+            $fs->delete_area_files($contextid, 'mod_visa', $oldarea);
+        }
     }
 }

@@ -6,7 +6,7 @@ Module d'activité Moodle qui gère des **points de contrôle oraux (« visas »
 l'étudiant demande son visa depuis la page du cours, l'enseignant le valide à l'oral, et la
 correction de l'exercice ne s'ouvre qu'une fois le visa traité.
 
-Version actuelle : **1.0-beta4** (Moodle 5.0 minimum).
+Version actuelle : **1.0-beta5** (Moodle 5.0 minimum).
 
 ## Principe
 
@@ -139,13 +139,19 @@ essai. Elle est envoyée au carnet de notes à chaque décision.
    *Administration du site > Plugins > Installer des plugins*).
 2. Terminer l'installation depuis les notifications d'administration.
 
-La mise à jour depuis 1.0-beta2 ne modifie pas la structure de la base.
+La mise à jour vers 1.0-beta5 renomme deux champs de la table des points de contrôle et copie
+les fichiers des corrigés vers de nouvelles zones de fichiers (noms anglais). Les données
+existantes sont conservées ; les sauvegardes faites avec les versions précédentes restent
+restaurables.
 
 Sauvegarde/restauration (corrigés et pièces jointes compris), remise à zéro du cours et API de
 confidentialité sont pris en charge.
 
 ## Historique
 
+- **1.0-beta5** : commentaires et noms internes du code en anglais (les champs et zones de
+  fichiers du corrigé sont renommés), README anglais, style de code Moodle. Aucun changement de
+  fonctionnement.
 - **1.0-beta4** : file d'attente triée par ordre des visas, pour servir d'abord les étudiants
   les plus en retard.
 - **1.0-beta3** : clôture sans visa (fiche, grille, groupe), absence avec note recalculée,

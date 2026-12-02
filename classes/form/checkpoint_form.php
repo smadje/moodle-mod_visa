@@ -103,22 +103,22 @@ class checkpoint_form extends \moodleform {
 
         $mform->addElement(
             'editor',
-            'corrige_editor',
-            get_string('corrige', 'visa'),
+            'answerkey_editor',
+            get_string('answerkey', 'visa'),
             null,
             $this->_customdata['editoroptions']
         );
-        $mform->setType('corrige_editor', PARAM_RAW);
-        $mform->addHelpButton('corrige_editor', 'corrige', 'visa');
+        $mform->setType('answerkey_editor', PARAM_RAW);
+        $mform->addHelpButton('answerkey_editor', 'answerkey', 'visa');
 
         $mform->addElement(
             'filemanager',
-            'corrigefiles_filemanager',
-            get_string('corrigefiles', 'visa'),
+            'answerkeyfiles_filemanager',
+            get_string('answerkeyfiles', 'visa'),
             null,
             $this->_customdata['fileoptions']
         );
-        $mform->addHelpButton('corrigefiles_filemanager', 'corrigefiles', 'visa');
+        $mform->addHelpButton('answerkeyfiles_filemanager', 'answerkeyfiles', 'visa');
 
         $this->add_action_buttons();
     }

@@ -146,23 +146,23 @@ class ui {
      * @param \context_module $context
      * @return string
      */
-    public static function corrige_html(\stdClass $checkpoint, \context_module $context): string {
-        $files = self::corrige_files($checkpoint, $context);
-        $hastext = trim((string)$checkpoint->corrige) !== '';
+    public static function answerkey_html(\stdClass $checkpoint, \context_module $context): string {
+        $files = self::answerkey_files($checkpoint, $context);
+        $hastext = trim((string)$checkpoint->answerkey) !== '';
         if (!$hastext && !$files) {
-            return html_writer::div(get_string('nocorrige', 'visa'), 'text-muted');
+            return html_writer::div(get_string('noanswerkey', 'visa'), 'text-muted');
         }
         $html = '';
         if ($hastext) {
             $text = file_rewrite_pluginfile_urls(
-                $checkpoint->corrige,
+                $checkpoint->answerkey,
                 'pluginfile.php',
                 $context->id,
                 'mod_visa',
-                'corrige',
+                'answerkey',
                 $checkpoint->id
             );
-            $html .= format_text($text, $checkpoint->corrigeformat, ['context' => $context, 'noclean' => true]);
+            $html .= format_text($text, $checkpoint->answerkeyformat, ['context' => $context, 'noclean' => true]);
         }
         if ($files) {
             $items = '';
@@ -170,7 +170,7 @@ class ui {
                 $url = moodle_url::make_pluginfile_url(
                     $context->id,
                     'mod_visa',
-                    'corrigefiles',
+                    'answerkeyfiles',
                     $checkpoint->id,
                     $file->get_filepath(),
                     $file->get_filename(),
@@ -180,9 +180,9 @@ class ui {
                     html_writer::span('(' . display_size($file->get_filesize()) . ')', 'small text-muted'));
             }
             $html .= html_writer::div(
-                html_writer::div(get_string('corrigefiles', 'visa'), 'fw-bold small') .
+                html_writer::div(get_string('answerkeyfiles', 'visa'), 'fw-bold small') .
                 html_writer::tag('ul', $items, ['class' => 'mb-0']),
-                'mod-visa-corrigefiles' . ($hastext ? ' mt-2' : '')
+                'mod-visa-answerkeyfiles' . ($hastext ? ' mt-2' : '')
             );
         }
         return $html;
@@ -195,11 +195,11 @@ class ui {
      * @param \context_module $context
      * @return \stored_file[]
      */
-    public static function corrige_files(\stdClass $checkpoint, \context_module $context): array {
+    public static function answerkey_files(\stdClass $checkpoint, \context_module $context): array {
         return array_values(get_file_storage()->get_area_files(
             $context->id,
             'mod_visa',
-            'corrigefiles',
+            'answerkeyfiles',
             $checkpoint->id,
             'filepath, filename',
             false
@@ -363,10 +363,10 @@ class ui {
         }
 
         if ($unlocked) {
-            $body .= html_writer::tag('h4', get_string('corrige', 'visa'), ['class' => 'h6 mt-3']);
-            $body .= html_writer::div(self::corrige_html($checkpoint, $context), 'mod-visa-corrige border-top pt-2');
+            $body .= html_writer::tag('h4', get_string('answerkey', 'visa'), ['class' => 'h6 mt-3']);
+            $body .= html_writer::div(self::answerkey_html($checkpoint, $context), 'mod-visa-answerkey border-top pt-2');
         } else {
-            $body .= html_writer::div(get_string('corrigelocked', 'visa'), 'small text-muted mt-2');
+            $body .= html_writer::div(get_string('answerkeylocked', 'visa'), 'small text-muted mt-2');
         }
         return html_writer::div(html_writer::div($body, 'card-body'), 'card mb-3');
     }
@@ -646,7 +646,7 @@ class ui {
         $table->attributes['class'] = 'table table-sm';
         $table->head = [
             get_string('checkpointname', 'visa'), get_string('marker', 'visa'), get_string('scale', 'visa'),
-            get_string('corrige', 'visa'), get_string('actions'),
+            get_string('answerkey', 'visa'), get_string('actions'),
         ];
         $count = count($checkpoints);
         $index = 0;
@@ -696,14 +696,14 @@ class ui {
                 self::button(get_string('delete'), 'btn btn-outline-danger btn-sm'),
                 'checkpoints'
             );
-            $nbfiles = count(self::corrige_files($checkpoint, $context));
-            $hascorrige = trim((string)$checkpoint->corrige) !== '' || $nbfiles > 0;
+            $filecount = count(self::answerkey_files($checkpoint, $context));
+            $hasanswerkey = trim((string)$checkpoint->answerkey) !== '' || $filecount > 0;
             $table->data[] = [
                 format_string($checkpoint->name),
                 html_writer::tag('code', s(inline::marker((string)$checkpoint->code)), ['class' => 'mod-visa-nomark']),
                 self::scale_text($checkpoint),
-                ($hascorrige ? get_string('yes') : html_writer::span(get_string('no'), 'text-danger')) .
-                    ($nbfiles ? html_writer::div(get_string('corrigefilescount', 'visa', $nbfiles), 'small text-muted') : ''),
+                ($hasanswerkey ? get_string('yes') : html_writer::span(get_string('no'), 'text-danger')) .
+                    ($filecount ? html_writer::div(get_string('answerkeyfilescount', 'visa', $filecount), 'small text-muted') : ''),
                 html_writer::div($actions, 'd-flex flex-wrap gap-1'),
             ];
             $index++;

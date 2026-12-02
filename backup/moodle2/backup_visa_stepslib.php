@@ -43,7 +43,7 @@ class backup_visa_activity_structure_step extends backup_activity_structure_step
         $checkpoint = new backup_nested_element(
             'checkpoint',
             ['id'],
-            ['name', 'code', 'expected', 'memo', 'scale', 'corrige', 'corrigeformat', 'sortorder', 'revealed', 'timemodified']
+            ['name', 'code', 'expected', 'memo', 'scale', 'answerkey', 'answerkeyformat', 'sortorder', 'revealed', 'timemodified']
         );
         $requests = new backup_nested_element('requests');
         $request = new backup_nested_element(
@@ -77,8 +77,8 @@ class backup_visa_activity_structure_step extends backup_activity_structure_step
         $result->annotate_ids('user', 'userid');
 
         $visa->annotate_files('mod_visa', 'intro', null);
-        $checkpoint->annotate_files('mod_visa', 'corrige', 'id');
-        $checkpoint->annotate_files('mod_visa', 'corrigefiles', 'id');
+        $checkpoint->annotate_files('mod_visa', 'answerkey', 'id');
+        $checkpoint->annotate_files('mod_visa', 'answerkeyfiles', 'id');
 
         return $this->prepare_activity_structure($visa);
     }

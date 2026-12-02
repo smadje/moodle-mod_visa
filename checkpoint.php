@@ -51,25 +51,25 @@ if ($cpid) {
     $checkpoint = $DB->get_record('visa_checkpoint', ['id' => $cpid, 'visaid' => $visa->id], '*', MUST_EXIST);
     $checkpoint->scale = str_replace(['.', ';'], [get_string('decsep', 'langconfig'), ' ; '], $checkpoint->scale);
 } else {
-    $checkpoint = (object)['id' => null, 'corrige' => '', 'corrigeformat' => FORMAT_HTML, 'scale' => '1',
+    $checkpoint = (object)['id' => null, 'answerkey' => '', 'answerkeyformat' => FORMAT_HTML, 'scale' => '1',
         'code' => manager::suggest_code($course->id)];
 }
 $checkpoint = file_prepare_standard_editor(
     $checkpoint,
-    'corrige',
+    'answerkey',
     $editoroptions,
     $context,
     'mod_visa',
-    'corrige',
+    'answerkey',
     $checkpoint->id
 );
 $checkpoint = file_prepare_standard_filemanager(
     $checkpoint,
-    'corrigefiles',
+    'answerkeyfiles',
     $fileoptions,
     $context,
     'mod_visa',
-    'corrigefiles',
+    'answerkeyfiles',
     $checkpoint->id
 );
 $checkpoint->cp = $cpid;
@@ -96,32 +96,32 @@ if ($form->is_cancelled()) {
         $record->id = $cpid;
         $DB->update_record('visa_checkpoint', $record);
     } else {
-        $record->corrige = '';
-        $record->corrigeformat = FORMAT_HTML;
+        $record->answerkey = '';
+        $record->answerkeyformat = FORMAT_HTML;
         $record->sortorder = 1 + (int)$DB->get_field('visa_checkpoint', 'MAX(sortorder)', ['visaid' => $visa->id]);
         $record->id = $DB->insert_record('visa_checkpoint', $record);
     }
     $data->id = $record->id;
     $data = file_postupdate_standard_editor(
         $data,
-        'corrige',
+        'answerkey',
         $editoroptions,
         $context,
         'mod_visa',
-        'corrige',
+        'answerkey',
         $record->id
     );
     file_postupdate_standard_filemanager(
         $data,
-        'corrigefiles',
+        'answerkeyfiles',
         $fileoptions,
         $context,
         'mod_visa',
-        'corrigefiles',
+        'answerkeyfiles',
         $record->id
     );
     $DB->update_record('visa_checkpoint', (object)[
-        'id' => $record->id, 'corrige' => $data->corrige, 'corrigeformat' => $data->corrigeformat,
+        'id' => $record->id, 'answerkey' => $data->answerkey, 'answerkeyformat' => $data->answerkeyformat,
     ]);
     manager::push_grades($visa);
     redirect($return, get_string('checkpointsaved', 'visa'), null, \core\output\notification::NOTIFY_SUCCESS);

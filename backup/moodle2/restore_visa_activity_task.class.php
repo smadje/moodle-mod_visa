@@ -51,7 +51,7 @@ class restore_visa_activity_task extends restore_activity_task {
     public static function define_decode_contents() {
         return [
             new restore_decode_content('visa', ['intro'], 'visa'),
-            new restore_decode_content('visa_checkpoint', ['corrige'], 'visa_checkpoint'),
+            new restore_decode_content('visa_checkpoint', ['answerkey'], 'visa_checkpoint'),
         ];
     }
 
