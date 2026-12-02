@@ -157,7 +157,9 @@ supported.
 
 ## Languages
 
-English and French strings are included.
+The interface is available in English and French. The package distributed through Moodle
+Marketplace contains the English strings only, as required; the French strings are in this
+repository (`lang/fr`) and will be offered through the Moodle translation site.
 
 ## Bug reports and source code
 
