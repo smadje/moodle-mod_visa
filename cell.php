@@ -61,7 +61,7 @@ if (trim((string)$checkpoint->memo) !== '') {
 }
 
 $hidden = ['cp' => $cpid, 'user' => $userid, 'back' => 'cell'];
-if ($status !== manager::R_VALIDATED) {
+if (!in_array($status, [manager::R_VALIDATED, manager::R_CLOSED, manager::R_ABSENT])) {
     $inner = html_writer::tag('textarea', '', [
         'name' => 'comment', 'rows' => 2, 'class' => 'form-control mb-2',
         'placeholder' => get_string('commentplaceholder', 'visa'),
@@ -76,8 +76,37 @@ if ($status !== manager::R_VALIDATED) {
     $inner .= html_writer::div($buttons, 'd-flex flex-wrap gap-2');
     echo ui::form($cm, 'decide', $hidden, $inner, 'grid', 'mb-3');
 }
+if (!in_array($status, [manager::R_VALIDATED, manager::R_EXHAUSTED])) {
+    // Cloture d'office : note saisie a la main (0 par defaut), visa ferme, corrige ouvert.
+    $isclosed = $status === manager::R_CLOSED;
+    $inner = html_writer::tag('h4', get_string($isclosed ? 'closeedit' : 'closetitle', 'visa'), ['class' => 'h6']);
+    $inner .= html_writer::div(get_string('closehelp', 'visa'), 'small text-muted mb-2');
+    $inner .= html_writer::tag('label', get_string('closepoints', 'visa', manager::format_points($scale[0])),
+        ['for' => 'mod-visa-closepoints', 'class' => 'form-label mb-1']);
+    $inner .= html_writer::empty_tag('input', [
+        'type' => 'text', 'inputmode' => 'decimal', 'name' => 'points', 'id' => 'mod-visa-closepoints',
+        'value' => $isclosed ? manager::format_points((float)$result->points) : '0',
+        'class' => 'form-control mb-2', 'style' => 'max-width: 8rem;',
+    ]);
+    $inner .= html_writer::tag('textarea', $isclosed ? s(manager::closing_comment($checkpoint, $userid)) : '', [
+        'name' => 'comment', 'rows' => 2, 'class' => 'form-control mb-2',
+        'placeholder' => get_string('commentplaceholder', 'visa'),
+        'aria-label' => get_string('teachercomment', 'visa'),
+    ]);
+    $buttons = ui::button(get_string($isclosed ? 'closeupdate' : 'closebutton', 'visa'), 'btn btn-primary');
+    if ($status !== manager::R_ABSENT) {
+        $buttons .= ui::button(get_string('absentbutton', 'visa'), 'btn btn-outline-secondary', [
+            'name' => 'absent', 'value' => 1, 'title' => get_string('absenthelp', 'visa'),
+            'style' => 'color: ' . ui::ORANGE . '; border-color: ' . ui::ORANGE . ';',
+        ]);
+    }
+    $inner .= html_writer::div($buttons, 'd-flex flex-wrap gap-2');
+    $inner .= html_writer::div(get_string('absenthelp', 'visa'), 'small text-muted mt-2');
+    echo html_writer::div(ui::form($cm, 'close', $hidden, $inner, 'grid', ''), 'card card-body mb-3');
+}
 $other = '';
-if ($result->attemptsused > 0 && !in_array($status, [manager::R_PENDING, manager::R_VALIDATED])) {
+if ($result->attemptsused > 0
+        && !in_array($status, [manager::R_PENDING, manager::R_VALIDATED, manager::R_CLOSED, manager::R_ABSENT])) {
     $other .= ui::form($cm, 'giveback', $hidden,
         ui::button(get_string('giveback', 'visa'), 'btn btn-outline-secondary btn-sm'), 'grid');
 }
@@ -104,7 +133,7 @@ if (!$requests) {
     foreach ($requests as $request) {
         $by = $request->decidedby ? core_user::get_user($request->decidedby) : null;
         $table->data[] = [
-            $request->attempt,
+            in_array((int)$request->status, [manager::Q_CLOSED_MANUAL, manager::Q_ABSENT]) ? '—' : $request->attempt,
             userdate($request->timecreated, $format),
             get_string('qstatus' . (int)$request->status, 'visa') .
                 ($request->urgent ? ' (' . get_string('urgent', 'visa') . ')' : ''),

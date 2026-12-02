@@ -37,6 +37,7 @@ $PAGE->activityheader->disable();
 
 $return = new moodle_url('/mod/visa/view.php', ['id' => $cm->id, 'tab' => 'checkpoints']);
 $editoroptions = checkpoint_form::editor_options($context);
+$fileoptions = checkpoint_form::files_options($context);
 
 if ($cpid) {
     $checkpoint = $DB->get_record('visa_checkpoint', ['id' => $cpid, 'visaid' => $visa->id], '*', MUST_EXIST);
@@ -47,11 +48,14 @@ if ($cpid) {
 }
 $checkpoint = file_prepare_standard_editor($checkpoint, 'corrige', $editoroptions, $context,
     'mod_visa', 'corrige', $checkpoint->id);
+$checkpoint = file_prepare_standard_filemanager($checkpoint, 'corrigefiles', $fileoptions, $context,
+    'mod_visa', 'corrigefiles', $checkpoint->id);
 $checkpoint->cp = $cpid;
 unset($checkpoint->id);
 $checkpoint->id = $cm->id;
 
-$form = new checkpoint_form($PAGE->url, ['editoroptions' => $editoroptions, 'courseid' => $course->id]);
+$form = new checkpoint_form($PAGE->url, ['editoroptions' => $editoroptions, 'fileoptions' => $fileoptions,
+    'courseid' => $course->id]);
 $form->set_data($checkpoint);
 
 if ($form->is_cancelled()) {
@@ -78,6 +82,8 @@ if ($form->is_cancelled()) {
     $data->id = $record->id;
     $data = file_postupdate_standard_editor($data, 'corrige', $editoroptions, $context,
         'mod_visa', 'corrige', $record->id);
+    file_postupdate_standard_filemanager($data, 'corrigefiles', $fileoptions, $context,
+        'mod_visa', 'corrigefiles', $record->id);
     $DB->update_record('visa_checkpoint', (object)[
         'id' => $record->id, 'corrige' => $data->corrige, 'corrigeformat' => $data->corrigeformat,
     ]);

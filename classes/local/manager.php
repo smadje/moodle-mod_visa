@@ -26,6 +26,10 @@ class manager {
     const R_VALIDATED = 3;
     /** Etat d'un resultat : essais epuises. */
     const R_EXHAUSTED = 4;
+    /** Etat d'un resultat : cloture par l'enseignant avec une note saisie a la main. */
+    const R_CLOSED = 5;
+    /** Etat d'un resultat : etudiant absent, visa sorti du calcul de la note. */
+    const R_ABSENT = 6;
 
     /** Etat d'une demande : en attente. */
     const Q_PENDING = 0;
@@ -39,6 +43,10 @@ class manager {
     const Q_CANCELLED_TEACHER = 4;
     /** Etat d'une demande : cloturee par le devoilement. */
     const Q_CLOSED_REVEAL = 5;
+    /** Etat d'une demande : visa cloture par l'enseignant avec une note. */
+    const Q_CLOSED_MANUAL = 6;
+    /** Etat d'une demande : etudiant note absent par l'enseignant. */
+    const Q_ABSENT = 7;
 
     /**
      * Transforme la saisie d'un bareme ("2 ; 1 ; 0,5") en liste de points.
@@ -160,6 +168,26 @@ class manager {
     }
 
     /**
+     * Le visa est-il termine (valide, essais epuises ou cloture par l'enseignant) ?
+     *
+     * @param int $status etat du resultat
+     * @return bool
+     */
+    public static function is_done(int $status): bool {
+        return in_array($status, [self::R_VALIDATED, self::R_EXHAUSTED, self::R_CLOSED, self::R_ABSENT]);
+    }
+
+    /**
+     * Le visa peut-il etre cloture d'office : ni termine, ni en attente dans la file ?
+     *
+     * @param int $status etat du resultat
+     * @return bool
+     */
+    public static function is_closable_in_bulk(int $status): bool {
+        return in_array($status, [self::R_TODO, self::R_RETRY]);
+    }
+
+    /**
      * Le corrige est-il ouvert pour cet etudiant ?
      *
      * @param \stdClass $checkpoint
@@ -167,8 +195,7 @@ class manager {
      * @return bool
      */
     public static function is_unlocked(\stdClass $checkpoint, \stdClass $result): bool {
-        return !empty($checkpoint->revealed)
-            || in_array((int)$result->status, [self::R_VALIDATED, self::R_EXHAUSTED]);
+        return !empty($checkpoint->revealed) || self::is_done((int)$result->status);
     }
 
     /**
@@ -214,7 +241,7 @@ class manager {
             return 'revealed';
         }
         $result = self::result($checkpoint, $userid);
-        if (in_array((int)$result->status, [self::R_VALIDATED, self::R_EXHAUSTED])) {
+        if (self::is_done((int)$result->status)) {
             return 'done';
         }
         $pending = self::pending_request($visa->id, $userid);
@@ -296,7 +323,7 @@ class manager {
         global $DB;
         $scale = self::scale_of($checkpoint);
         $result = self::result($checkpoint, $userid);
-        if ((int)$result->status === self::R_VALIDATED) {
+        if (in_array((int)$result->status, [self::R_VALIDATED, self::R_CLOSED, self::R_ABSENT])) {
             return false;
         }
         if ((int)$result->status === self::R_EXHAUSTED && !$validated) {
@@ -344,6 +371,182 @@ class manager {
     }
 
     /**
+     * Cloture d'office le visa d'un etudiant avec une note saisie par l'enseignant.
+     *
+     * Sert pour l'etudiant qui n'a pas demande son visa : la note est attribuee
+     * (0 par defaut), le visa ne peut plus etre demande et le corrige s'ouvre
+     * pour cet etudiant. Un visa deja cloture peut etre cloture a nouveau pour
+     * corriger la note. Aucun essai n'est consomme.
+     *
+     * @param \stdClass $visa
+     * @param \stdClass $checkpoint
+     * @param int $userid etudiant
+     * @param float $points note attribuee, bornee entre 0 et les points du premier essai
+     * @param string $comment
+     * @param int $byuserid enseignant
+     * @return bool false si le visa est deja valide ou ses essais epuises
+     */
+    public static function close_with_grade(\stdClass $visa, \stdClass $checkpoint, int $userid, float $points,
+            string $comment, int $byuserid): bool {
+        $points = max(0.0, min($points, self::scale_of($checkpoint)[0]));
+        return self::close_by_teacher($visa, $checkpoint, $userid, self::R_CLOSED, self::Q_CLOSED_MANUAL,
+            $points, $comment, $byuserid);
+    }
+
+    /**
+     * Note un etudiant absent sur un visa.
+     *
+     * Le visa est ferme, le corrige s'ouvre pour cet etudiant et le visa sort
+     * du calcul de sa note : ni points obtenus, ni points possibles.
+     *
+     * @param \stdClass $visa
+     * @param \stdClass $checkpoint
+     * @param int $userid etudiant
+     * @param int $byuserid enseignant
+     * @return bool false si le visa est deja valide ou ses essais epuises
+     */
+    public static function mark_absent(\stdClass $visa, \stdClass $checkpoint, int $userid, int $byuserid): bool {
+        return self::close_by_teacher($visa, $checkpoint, $userid, self::R_ABSENT, self::Q_ABSENT, 0.0, '', $byuserid);
+    }
+
+    /**
+     * Ferme d'office le visa d'un etudiant (cloture avec note ou absence).
+     *
+     * @param \stdClass $visa
+     * @param \stdClass $checkpoint
+     * @param int $userid etudiant
+     * @param int $rstatus etat final du resultat
+     * @param int $qstatus etat de la ligne d'historique
+     * @param float $points
+     * @param string $comment
+     * @param int $byuserid enseignant
+     * @return bool false si le visa est deja valide ou ses essais epuises
+     */
+    protected static function close_by_teacher(\stdClass $visa, \stdClass $checkpoint, int $userid, int $rstatus,
+            int $qstatus, float $points, string $comment, int $byuserid): bool {
+        global $DB;
+        $result = self::result($checkpoint, $userid);
+        if (in_array((int)$result->status, [self::R_VALIDATED, self::R_EXHAUSTED])) {
+            return false;
+        }
+        $now = time();
+        $data = [
+            'status' => $qstatus,
+            'comment' => trim($comment) === '' ? null : trim($comment),
+            'timedecided' => $now,
+            'decidedby' => $byuserid,
+        ];
+        $request = $DB->get_record('visa_request',
+            ['checkpointid' => $checkpoint->id, 'userid' => $userid, 'status' => self::Q_PENDING]);
+        if ($request) {
+            foreach ($data as $key => $value) {
+                $request->$key = $value;
+            }
+            $DB->update_record('visa_request', $request);
+        } else {
+            $DB->insert_record('visa_request', (object)($data + [
+                'visaid' => $visa->id,
+                'checkpointid' => $checkpoint->id,
+                'userid' => $userid,
+                'attempt' => $result->attemptsused,
+                'urgent' => 0,
+                'timecreated' => $now,
+            ]));
+        }
+        $result->status = $rstatus;
+        $result->points = $points;
+        self::save_result($result);
+        self::push_grades($visa, $userid);
+        return true;
+    }
+
+    /**
+     * Note d'un etudiant sur l'activite, visas « Absent » sortis du calcul.
+     *
+     * Sans absence, la note est la somme des points. Avec des absences, elle est
+     * ramenee au total de l'activite : points obtenus / points possibles hors
+     * visas absents x total. Absent a tous les visas : pas de note.
+     *
+     * @param \stdClass[] $checkpoints points de controle de l'activite
+     * @param \stdClass[] $results resultats de l'etudiant, indexes par id de point de controle
+     * @return \stdClass points, max, possible, grade (null = pas de note), adjusted
+     */
+    public static function grade_summary(array $checkpoints, array $results): \stdClass {
+        $max = 0.0;
+        $excluded = 0.0;
+        $points = 0.0;
+        foreach ($checkpoints as $checkpoint) {
+            $first = self::scale_of($checkpoint)[0];
+            $max += $first;
+            $result = $results[$checkpoint->id] ?? null;
+            if ($result && (int)$result->status === self::R_ABSENT) {
+                $excluded += $first;
+            } else if ($result) {
+                $points += (float)$result->points;
+            }
+        }
+        $possible = $max - $excluded;
+        $adjusted = $excluded > 0;
+        if (!$adjusted) {
+            $grade = $points;
+        } else if ($possible > 0) {
+            $grade = round($points / $possible * $max, 5);
+        } else {
+            $grade = null;
+        }
+        return (object)['points' => $points, 'max' => $max, 'possible' => $possible,
+            'grade' => $grade, 'adjusted' => $adjusted];
+    }
+
+    /**
+     * Note d'un etudiant sur l'activite (voir grade_summary).
+     *
+     * @param int $visaid
+     * @param int $userid
+     * @return \stdClass
+     */
+    public static function user_grade(int $visaid, int $userid): \stdClass {
+        global $DB;
+        $results = [];
+        foreach ($DB->get_records('visa_result', ['visaid' => $visaid, 'userid' => $userid]) as $result) {
+            $results[$result->checkpointid] = $result;
+        }
+        return self::grade_summary(self::checkpoints($visaid), $results);
+    }
+
+    /**
+     * Commentaire laisse par l'enseignant a la cloture d'office, s'il y en a un.
+     *
+     * @param \stdClass $checkpoint
+     * @param int $userid
+     * @return string
+     */
+    public static function closing_comment(\stdClass $checkpoint, int $userid): string {
+        global $DB;
+        $records = $DB->get_records('visa_request', ['checkpointid' => $checkpoint->id, 'userid' => $userid,
+            'status' => self::Q_CLOSED_MANUAL], 'timedecided DESC, id DESC', '*', 0, 1);
+        $last = reset($records);
+        return $last ? trim((string)$last->comment) : '';
+    }
+
+    /**
+     * Lit une note saisie a la main ("1,5" ou "1.5").
+     *
+     * @param string $raw
+     * @return float|null null si la saisie n'est pas un nombre positif ou nul
+     */
+    public static function parse_points(string $raw): ?float {
+        $raw = str_replace(',', '.', trim($raw));
+        if ($raw === '') {
+            return 0.0;
+        }
+        if (!is_numeric($raw) || (float)$raw < 0) {
+            return null;
+        }
+        return (float)$raw;
+    }
+
+    /**
      * Rend un essai a un etudiant (correction d'une erreur de saisie).
      *
      * @param \stdClass $visa
@@ -352,7 +555,8 @@ class manager {
      */
     public static function give_back_attempt(\stdClass $visa, \stdClass $checkpoint, int $userid): void {
         $result = self::result($checkpoint, $userid);
-        if (empty($result->id) || $result->attemptsused < 1 || (int)$result->status === self::R_PENDING) {
+        if (empty($result->id) || $result->attemptsused < 1
+                || in_array((int)$result->status, [self::R_PENDING, self::R_CLOSED, self::R_ABSENT])) {
             return;
         }
         $result->attemptsused--;
@@ -475,6 +679,7 @@ class manager {
         $DB->delete_records('visa_result', ['checkpointid' => $checkpoint->id]);
         $DB->delete_records('visa_checkpoint', ['id' => $checkpoint->id]);
         get_file_storage()->delete_area_files($context->id, 'mod_visa', 'corrige', $checkpoint->id);
+        get_file_storage()->delete_area_files($context->id, 'mod_visa', 'corrigefiles', $checkpoint->id);
         self::push_grades($visa);
     }
 

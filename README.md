@@ -12,6 +12,12 @@ correction de l'exercice ne s'ouvre qu'une fois le visa obtenu.
 - Nombre de tentatives et points par visa paramétrables (barème par tentative).
 - Blocage sélectif : les énoncés suivants restent visibles, seule la correction de l'exercice
   concerné est verrouillée. Tentatives épuisées : 0 point et la correction s'ouvre.
+- Clôture sans visa : pour l'étudiant qui n'a pas demandé son visa, l'enseignant attribue une note
+  (0 par défaut), ferme le visa et ouvre la correction pour lui seul, au cas par cas ou en groupe
+  depuis la grille de suivi.
+- Absence : le bouton « ABS » ferme le visa, ouvre la correction et sort le visa du calcul ; la note
+  est ramenée au total de l'activité et affichée en orange.
+- Pièces jointes au corrigé (PDF, classeur, plan…), verrouillées comme le corrigé lui-même.
 - Sauvegarde/restauration et API de confidentialité pris en charge.
 
 ## Installation

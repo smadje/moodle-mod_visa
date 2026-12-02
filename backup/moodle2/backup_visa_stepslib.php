@@ -60,6 +60,7 @@ class backup_visa_activity_structure_step extends backup_activity_structure_step
 
         $visa->annotate_files('mod_visa', 'intro', null);
         $checkpoint->annotate_files('mod_visa', 'corrige', 'id');
+        $checkpoint->annotate_files('mod_visa', 'corrigefiles', 'id');
 
         return $this->prepare_activity_structure($visa);
     }

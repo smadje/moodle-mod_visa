@@ -41,6 +41,23 @@ class checkpoint_form extends \moodleform {
     }
 
     /**
+     * Options de la zone des pieces jointes du corrige.
+     *
+     * @param \context_module $context
+     * @return array
+     */
+    public static function files_options(\context_module $context): array {
+        global $CFG;
+        return [
+            'subdirs' => 0,
+            'maxbytes' => $CFG->maxbytes,
+            'maxfiles' => 20,
+            'accepted_types' => '*',
+            'context' => $context,
+        ];
+    }
+
+    /**
      * Definition des champs.
      */
     protected function definition() {
@@ -80,6 +97,10 @@ class checkpoint_form extends \moodleform {
             $this->_customdata['editoroptions']);
         $mform->setType('corrige_editor', PARAM_RAW);
         $mform->addHelpButton('corrige_editor', 'corrige', 'visa');
+
+        $mform->addElement('filemanager', 'corrigefiles_filemanager', get_string('corrigefiles', 'visa'), null,
+            $this->_customdata['fileoptions']);
+        $mform->addHelpButton('corrigefiles_filemanager', 'corrigefiles', 'visa');
 
         $this->add_action_buttons();
     }

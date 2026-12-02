@@ -19,6 +19,24 @@ use moodle_url;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class ui {
+    /** Orange des absences : pastille « Absent » et note recalculee. */
+    const ORANGE = '#d9480f';
+
+    /**
+     * Note de l'activite mise en forme, en orange si elle est recalculee pour absence.
+     *
+     * @param \stdClass $summary resultat de manager::grade_summary()
+     * @return string
+     */
+    public static function grade_html(\stdClass $summary): string {
+        $text = $summary->grade === null ? '—' : manager::format_points($summary->grade);
+        if (!$summary->adjusted) {
+            return html_writer::span($text, 'fw-bold');
+        }
+        return html_writer::span($text, 'fw-bold mod-visa-adjusted',
+            ['style' => 'color: ' . self::ORANGE . ';', 'title' => get_string('gradeadjusted', 'visa')]);
+    }
+
     /**
      * Formulaire POST vers action.php.
      *
@@ -68,6 +86,8 @@ class ui {
             manager::R_RETRY => [get_string('statusretry', 'visa'), 'text-bg-info'],
             manager::R_VALIDATED => [get_string('statusvalidated', 'visa'), 'text-bg-success'],
             manager::R_EXHAUSTED => [get_string('statusexhausted', 'visa'), 'text-bg-danger'],
+            manager::R_CLOSED => [get_string('statusclosed', 'visa'), 'text-bg-primary'],
+            manager::R_ABSENT => [get_string('statusabsent', 'visa'), 'mod-visa-absent'],
             default => [get_string('statustodo', 'visa'), 'text-bg-secondary'],
         };
     }
@@ -80,7 +100,8 @@ class ui {
      */
     public static function badge(int $status): string {
         [$label, $class] = self::status_info($status);
-        return html_writer::span($label, 'badge ' . $class);
+        $attrs = $status === manager::R_ABSENT ? ['style' => 'background-color: ' . self::ORANGE . '; color: #fff;'] : [];
+        return html_writer::span($label, 'badge ' . $class, $attrs);
     }
 
     /**
@@ -106,12 +127,43 @@ class ui {
      * @return string
      */
     public static function corrige_html(\stdClass $checkpoint, \context_module $context): string {
-        if (trim((string)$checkpoint->corrige) === '') {
+        $files = self::corrige_files($checkpoint, $context);
+        $hastext = trim((string)$checkpoint->corrige) !== '';
+        if (!$hastext && !$files) {
             return html_writer::div(get_string('nocorrige', 'visa'), 'text-muted');
         }
-        $text = file_rewrite_pluginfile_urls($checkpoint->corrige, 'pluginfile.php', $context->id,
-            'mod_visa', 'corrige', $checkpoint->id);
-        return format_text($text, $checkpoint->corrigeformat, ['context' => $context, 'noclean' => true]);
+        $html = '';
+        if ($hastext) {
+            $text = file_rewrite_pluginfile_urls($checkpoint->corrige, 'pluginfile.php', $context->id,
+                'mod_visa', 'corrige', $checkpoint->id);
+            $html .= format_text($text, $checkpoint->corrigeformat, ['context' => $context, 'noclean' => true]);
+        }
+        if ($files) {
+            $items = '';
+            foreach ($files as $file) {
+                $url = moodle_url::make_pluginfile_url($context->id, 'mod_visa', 'corrigefiles', $checkpoint->id,
+                    $file->get_filepath(), $file->get_filename(), true);
+                $items .= html_writer::tag('li', html_writer::link($url, s($file->get_filename())) . ' ' .
+                    html_writer::span('(' . display_size($file->get_filesize()) . ')', 'small text-muted'));
+            }
+            $html .= html_writer::div(
+                html_writer::div(get_string('corrigefiles', 'visa'), 'fw-bold small') .
+                html_writer::tag('ul', $items, ['class' => 'mb-0']),
+                'mod-visa-corrigefiles' . ($hastext ? ' mt-2' : ''));
+        }
+        return $html;
+    }
+
+    /**
+     * Pieces jointes du corrige d'un point de controle, par ordre alphabetique.
+     *
+     * @param \stdClass $checkpoint
+     * @param \context_module $context
+     * @return \stored_file[]
+     */
+    public static function corrige_files(\stdClass $checkpoint, \context_module $context): array {
+        return array_values(get_file_storage()->get_area_files($context->id, 'mod_visa', 'corrigefiles',
+            $checkpoint->id, 'filepath, filename', false));
     }
 
     /**
@@ -133,11 +185,21 @@ class ui {
         if (empty($visa->requestsopen)) {
             $html .= html_writer::div(get_string('requestsclosed', 'visa'), 'alert alert-warning');
         }
-        $total = manager::total_points($visa->id, $userid);
-        $html .= html_writer::div(get_string('yourtotal', 'visa', [
-            'points' => manager::format_points($total),
-            'max' => manager::format_points(manager::max_grade($visa->id)),
-        ]), 'fw-bold mb-3');
+        $summary = manager::user_grade($visa->id, $userid);
+        if ($summary->adjusted) {
+            $line = get_string('yourtotaladjusted', 'visa', [
+                'grade' => self::grade_html($summary),
+                'max' => manager::format_points($summary->max),
+            ]);
+            $line .= html_writer::div(get_string('yourtotaladjustedinfo', 'visa'), 'small fw-normal',
+                ['style' => 'color: ' . self::ORANGE . ';']);
+            $html .= html_writer::div($line, 'fw-bold mb-3');
+        } else {
+            $html .= html_writer::div(get_string('yourtotal', 'visa', [
+                'points' => manager::format_points($summary->points),
+                'max' => manager::format_points($summary->max),
+            ]), 'fw-bold mb-3');
+        }
 
         foreach ($checkpoints as $checkpoint) {
             $html .= self::student_block($visa, $cm, $context, $checkpoint, $userid);
@@ -168,7 +230,7 @@ class ui {
 
         $head = html_writer::tag('h3', format_string($checkpoint->name), ['class' => 'h5 mb-0 me-2']);
         $head .= self::badge($status);
-        if (!empty($checkpoint->revealed) && !in_array($status, [manager::R_VALIDATED, manager::R_EXHAUSTED])) {
+        if (!empty($checkpoint->revealed) && !manager::is_done($status)) {
             $head .= ' ' . html_writer::span(get_string('revealedbadge', 'visa'), 'badge text-bg-dark');
         }
         $body = html_writer::div($head, 'd-flex flex-wrap align-items-center gap-1 mb-2');
@@ -188,6 +250,18 @@ class ui {
             ]), 'mb-2');
         } else if ($status === manager::R_EXHAUSTED) {
             $body .= html_writer::div(get_string('exhaustedinfo', 'visa'), 'mb-2');
+        } else if ($status === manager::R_ABSENT) {
+            $body .= html_writer::div(get_string('absentinfo', 'visa'), 'mb-2');
+        } else if ($status === manager::R_CLOSED) {
+            $body .= html_writer::div(get_string('closedinfo', 'visa',
+                manager::format_points((float)$result->points)), 'mb-2');
+            $closing = manager::closing_comment($checkpoint, $userid);
+            if ($closing !== '') {
+                $body .= html_writer::div(
+                    html_writer::tag('strong', get_string('teachercomment', 'visa') . ' : ') .
+                    format_text($closing, FORMAT_PLAIN, ['context' => $context]),
+                    'alert alert-info py-2 mb-2');
+            }
         } else if ($status === manager::R_PENDING) {
             $pending = $DB->get_record('visa_request', ['checkpointid' => $checkpoint->id,
                 'userid' => $userid, 'status' => manager::Q_PENDING]);
@@ -319,6 +393,7 @@ class ui {
             $results[$result->userid][$result->checkpointid] = $result;
         }
         $max = manager::max_grade($visa->id);
+        $cangrant = has_capability('mod/visa:grant', $context);
 
         $table = new \html_table();
         $table->attributes['class'] = 'table table-bordered table-sm mod-visa-grid';
@@ -330,20 +405,30 @@ class ui {
             if (!empty($checkpoint->revealed)) {
                 $cell .= html_writer::div(html_writer::span(get_string('revealedbadge', 'visa'), 'badge text-bg-dark'));
             }
+            $open = 0;
+            foreach ($users as $user) {
+                $current = $results[$user->id][$checkpoint->id] ?? null;
+                if (manager::is_closable_in_bulk($current ? (int)$current->status : manager::R_TODO)) {
+                    $open++;
+                }
+            }
+            if ($open > 0 && $cangrant) {
+                $closeurl = new moodle_url('/mod/visa/closegroup.php', ['id' => $cm->id, 'cp' => $checkpoint->id]);
+                $cell .= html_writer::div(html_writer::link($closeurl, get_string('closegroup', 'visa', $open),
+                    ['class' => 'btn btn-outline-primary btn-sm fw-normal mt-1']));
+            }
             $table->head[] = $cell;
         }
         $table->head[] = get_string('total', 'visa') . ' / ' . manager::format_points($max);
 
         foreach ($users as $user) {
             $row = [fullname($user)];
-            $total = 0.0;
             foreach ($checkpoints as $checkpoint) {
                 $result = $results[$user->id][$checkpoint->id] ?? null;
                 $status = $result ? (int)$result->status : manager::R_TODO;
                 $label = self::badge($status);
-                if ($result && in_array($status, [manager::R_VALIDATED, manager::R_EXHAUSTED])) {
+                if ($result && manager::is_done($status) && $status !== manager::R_ABSENT) {
                     $label .= ' ' . html_writer::span(manager::format_points((float)$result->points), 'fw-bold');
-                    $total += (float)$result->points;
                 }
                 if ($result && $result->attemptsused > 0) {
                     $label .= html_writer::div(get_string('attemptsused', 'visa', $result->attemptsused),
@@ -351,10 +436,33 @@ class ui {
                 }
                 $url = new moodle_url('/mod/visa/cell.php',
                     ['id' => $cm->id, 'cp' => $checkpoint->id, 'user' => $user->id]);
-                $row[] = html_writer::link($url, $label, ['class' => 'd-block text-decoration-none text-reset']);
+                $link = html_writer::link($url, $label, ['class' => 'd-block text-decoration-none text-reset']);
+                if ($cangrant && manager::is_closable_in_bulk($status)) {
+                    // Cloture sans visa directement dans la case : note (0 par defaut) et bouton.
+                    $maxpoints = manager::format_points(manager::scale_of($checkpoint)[0]);
+                    $inner = html_writer::empty_tag('input', [
+                        'type' => 'text', 'inputmode' => 'decimal', 'name' => 'points', 'value' => '0',
+                        'class' => 'form-control form-control-sm mod-visa-quickpoints', 'style' => 'width: 3.5rem;',
+                        'title' => get_string('closepoints', 'visa', $maxpoints),
+                        'aria-label' => get_string('closepoints', 'visa', $maxpoints) . ' — ' . fullname($user),
+                    ]);
+                    $inner .= self::button(get_string('closequick', 'visa'), 'btn btn-outline-primary btn-sm',
+                        ['title' => get_string('closebutton', 'visa')]);
+                    $inner .= self::button(get_string('absentquick', 'visa'), 'btn btn-outline-secondary btn-sm', [
+                        'name' => 'absent', 'value' => 1, 'title' => get_string('absenthelp', 'visa'),
+                        'style' => 'color: ' . self::ORANGE . '; border-color: ' . self::ORANGE . ';',
+                    ]);
+                    $quick = self::form($cm, 'close', ['cp' => $checkpoint->id, 'user' => $user->id], $inner, 'grid',
+                        'd-flex flex-nowrap align-items-center gap-1');
+                    $link = html_writer::div(html_writer::div($link, 'flex-grow-1') . $quick,
+                        'd-flex flex-wrap align-items-start justify-content-between gap-2');
+                }
+                $row[] = $link;
             }
-            $row[] = html_writer::span(manager::format_points($total), 'fw-bold');
-            $table->data[] = $row;
+            $row[] = self::grade_html(manager::grade_summary($checkpoints, $results[$user->id] ?? []));
+            $tablerow = new \html_table_row($row);
+            $tablerow->id = 'mod-visa-u' . $user->id;
+            $table->data[] = $tablerow;
         }
         $html = '';
         if (!$users) {
@@ -436,12 +544,14 @@ class ui {
                     'btn btn-outline-dark btn-sm'), 'checkpoints');
             $actions .= self::form($cm, 'deletecp', ['cp' => $checkpoint->id],
                 self::button(get_string('delete'), 'btn btn-outline-danger btn-sm'), 'checkpoints');
-            $hascorrige = trim((string)$checkpoint->corrige) !== '';
+            $nbfiles = count(self::corrige_files($checkpoint, $context));
+            $hascorrige = trim((string)$checkpoint->corrige) !== '' || $nbfiles > 0;
             $table->data[] = [
                 format_string($checkpoint->name),
                 html_writer::tag('code', s(inline::marker((string)$checkpoint->code)), ['class' => 'mod-visa-nomark']),
                 self::scale_text($checkpoint),
-                $hascorrige ? get_string('yes') : html_writer::span(get_string('no'), 'text-danger'),
+                ($hascorrige ? get_string('yes') : html_writer::span(get_string('no'), 'text-danger')) .
+                    ($nbfiles ? html_writer::div(get_string('corrigefilescount', 'visa', $nbfiles), 'small text-muted') : ''),
                 html_writer::div($actions, 'd-flex flex-wrap gap-1'),
             ];
             $index++;
@@ -477,8 +587,8 @@ class ui {
                 return;
             }
             var busy = false;
-            region.querySelectorAll('textarea').forEach(function(area) {
-                if (area.value.trim() !== '' || area === document.activeElement) {
+            region.querySelectorAll('textarea, input[type="text"]').forEach(function(area) {
+                if (area.value.trim() !== area.defaultValue.trim() || area === document.activeElement) {
                     busy = true;
                 }
             });

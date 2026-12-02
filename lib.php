@@ -152,14 +152,23 @@ function visa_get_user_grades($visa, $userid = 0) {
         $where .= ' AND userid = :userid';
         $params['userid'] = $userid;
     }
-    $sums = $DB->get_records_sql("SELECT userid, SUM(points) AS rawgrade, MAX(timemodified) AS dategraded
-                                    FROM {visa_result} WHERE $where GROUP BY userid", $params);
+    $byuser = [];
+    $dates = [];
+    foreach ($DB->get_records_select('visa_result', $where, $params) as $result) {
+        $byuser[$result->userid][$result->checkpointid] = $result;
+        $dates[$result->userid] = max($dates[$result->userid] ?? 0, (int)$result->timemodified);
+    }
+    $checkpoints = manager::checkpoints($visa->id);
     $grades = [];
-    foreach ($sums as $sum) {
-        $grades[$sum->userid] = (object)[
-            'userid' => $sum->userid,
-            'rawgrade' => (float)$sum->rawgrade,
-            'dategraded' => $sum->dategraded,
+    foreach ($byuser as $uid => $results) {
+        // Les visas « Absent » sortent du calcul : la note est ramenee au total de l'activite.
+        $summary = manager::grade_summary($checkpoints, $results);
+        $grades[$uid] = (object)[
+            'userid' => $uid,
+            'rawgrade' => $summary->grade,
+            'dategraded' => $dates[$uid],
+            'feedback' => $summary->adjusted ? get_string('gradeadjusted', 'visa') : null,
+            'feedbackformat' => FORMAT_PLAIN,
         ];
     }
     if ($DB->record_exists('visa_checkpoint', ['visaid' => $visa->id, 'revealed' => 1])) {
@@ -216,7 +225,7 @@ function visa_update_grades($visa, $userid = 0, $nullifnone = true) {
  */
 function visa_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = []) {
     global $DB, $USER;
-    if ($context->contextlevel != CONTEXT_MODULE || $filearea !== 'corrige') {
+    if ($context->contextlevel != CONTEXT_MODULE || !in_array($filearea, ['corrige', 'corrigefiles'])) {
         return false;
     }
     require_login($course, false, $cm);
@@ -234,9 +243,13 @@ function visa_pluginfile($course, $cm, $context, $filearea, $args, $forcedownloa
     }
     $filename = array_pop($args);
     $filepath = $args ? '/' . implode('/', $args) . '/' : '/';
-    $file = get_file_storage()->get_file($context->id, 'mod_visa', 'corrige', $checkpointid, $filepath, $filename);
+    $file = get_file_storage()->get_file($context->id, 'mod_visa', $filearea, $checkpointid, $filepath, $filename);
     if (!$file || $file->is_directory()) {
         return false;
+    }
+    if ($filearea === 'corrigefiles') {
+        // Les pieces jointes du corrige sont toujours telechargees.
+        $forcedownload = true;
     }
     // Pas de cache partage : l'acces depend de l'etat du visa.
     send_stored_file($file, 0, 0, $forcedownload, $options);
