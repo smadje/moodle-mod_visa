@@ -39,5 +39,18 @@ function xmldb_visa_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026112200, 'visa');
     }
 
+    if ($oldversion < 2026120206) {
+        // Une version d'essai (2026120205, non publiee) ajoutait des champs de reglage a
+        // l'activite. Ils sont retires la ou elle a ete installee ; sans effet ailleurs.
+        $table = new xmldb_table('visa');
+        foreach (['queueorder', 'urgentmode', 'absentmode', 'sequential', 'confirmclose'] as $name) {
+            $field = new xmldb_field($name);
+            if ($dbman->field_exists($table, $field)) {
+                $dbman->drop_field($table, $field);
+            }
+        }
+        upgrade_mod_savepoint(true, 2026120206, 'visa');
+    }
+
     return true;
 }
