@@ -148,9 +148,9 @@ and deletion).
 
 No dependency on other plugins and no post-installation step.
 
-Upgrading to 1.0-beta5 renames two fields of the checkpoints table and copies the answer key
-files to new file areas (English names). Existing data is kept; backups made with earlier
-versions can still be restored.
+Sites running an earlier beta must first upgrade to build 2026120207 (first 1.0-beta5 build),
+which renames the answer key fields and file areas. Course backups made before that build can
+no longer be restored.
 
 Backup and restore (answer keys and attachments included), course reset and the privacy API are
 supported.

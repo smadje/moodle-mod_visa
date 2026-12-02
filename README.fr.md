@@ -139,10 +139,9 @@ essai. Elle est envoyée au carnet de notes à chaque décision.
    *Administration du site > Plugins > Installer des plugins*).
 2. Terminer l'installation depuis les notifications d'administration.
 
-La mise à jour vers 1.0-beta5 renomme deux champs de la table des points de contrôle et copie
-les fichiers des corrigés vers de nouvelles zones de fichiers (noms anglais). Les données
-existantes sont conservées ; les sauvegardes faites avec les versions précédentes restent
-restaurables.
+Un site resté sur une bêta antérieure doit d'abord passer par le build 2026120207 (premier build
+1.0-beta5), qui renomme les champs et zones de fichiers du corrigé. Les sauvegardes de cours
+faites avant ce build ne sont plus restaurables.
 
 Sauvegarde/restauration (corrigés et pièces jointes compris), remise à zéro du cours et API de
 confidentialité sont pris en charge.
