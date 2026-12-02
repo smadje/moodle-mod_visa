@@ -4,7 +4,7 @@ Module d'activité Moodle qui gère des **points de contrôle oraux (« visas »
 l'étudiant demande son visa depuis la page du cours, l'enseignant le valide à l'oral, et la
 correction de l'exercice ne s'ouvre qu'une fois le visa traité.
 
-Version actuelle : **1.0-beta3** (Moodle 5.0 minimum).
+Version actuelle : **1.0-beta4** (Moodle 5.0 minimum).
 
 ## Principe
 
@@ -50,8 +50,10 @@ direct.
 
 ### File d'attente
 
-Demandes urgentes d'abord, puis par ordre d'arrivée, avec l'aide-mémoire du visa, le numéro
-d'essai et les points en jeu. Trois décisions : « Valider », « À reprendre », « Annuler la
+La file sert d'abord les étudiants les plus en retard. L'ordre est : position du visa dans la
+séquence (une demande sur le visa 1 passe avant une demande sur le visa 2), puis demandes
+urgentes, puis ordre d'arrivée. L'urgence ne départage donc que les demandes portant sur le
+même visa. Chaque carte affiche l'aide-mémoire du visa, le numéro d'essai et les points en jeu. Trois décisions : « Valider », « À reprendre », « Annuler la
 demande ». La file se met à jour toute seule.
 
 ### Grille de suivi
@@ -142,6 +144,8 @@ confidentialité sont pris en charge.
 
 ## Historique
 
+- **1.0-beta4** : file d'attente triée par ordre des visas, pour servir d'abord les étudiants
+  les plus en retard.
 - **1.0-beta3** : clôture sans visa (fiche, grille, groupe), absence avec note recalculée,
   pièces jointes du corrigé.
 - **1.0-beta2** : visa directement sur la page du cours (repère `[[visa:code]]`).
