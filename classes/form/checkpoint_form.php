@@ -23,7 +23,7 @@ defined('MOODLE_INTERNAL') || die();
 require_once($CFG->libdir . '/formslib.php');
 
 /**
- * Formulaire d'un point de controle.
+ * Checkpoint form.
  *
  * @package    mod_visa
  * @copyright  2026 Saint Joseph La Salle Troyes
@@ -31,7 +31,7 @@ require_once($CFG->libdir . '/formslib.php');
  */
 class checkpoint_form extends \moodleform {
     /**
-     * Options de l'editeur du corrige.
+     * Options of the answer key editor.
      *
      * @param \context_module $context
      * @return array
@@ -49,7 +49,7 @@ class checkpoint_form extends \moodleform {
     }
 
     /**
-     * Options de la zone des pieces jointes du corrige.
+     * Options of the answer key attachments area.
      *
      * @param \context_module $context
      * @return array
@@ -66,7 +66,7 @@ class checkpoint_form extends \moodleform {
     }
 
     /**
-     * Definition des champs.
+     * Field definitions.
      */
     protected function definition() {
         $mform = $this->_form;
@@ -124,7 +124,7 @@ class checkpoint_form extends \moodleform {
     }
 
     /**
-     * Controle du bareme.
+     * Scale validation.
      *
      * @param array $data
      * @param array $files

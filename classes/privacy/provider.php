@@ -25,7 +25,7 @@ use core_privacy\local\request\userlist;
 use core_privacy\local\request\writer;
 
 /**
- * Confidentialite : export et suppression des donnees personnelles.
+ * Privacy: export and deletion of personal data.
  *
  * @package    mod_visa
  * @copyright  2026 Saint Joseph La Salle Troyes
@@ -36,7 +36,7 @@ class provider implements
     \core_privacy\local\request\core_userlist_provider,
     \core_privacy\local\request\plugin\provider {
     /**
-     * Donnees enregistrees.
+     * Stored data.
      *
      * @param collection $collection
      * @return collection
@@ -61,7 +61,7 @@ class provider implements
     }
 
     /**
-     * Contextes contenant des donnees de l'utilisateur.
+     * Contexts containing data of the user.
      *
      * @param int $userid
      * @return contextlist
@@ -82,7 +82,7 @@ class provider implements
     }
 
     /**
-     * Utilisateurs ayant des donnees dans un contexte.
+     * Users with data in a context.
      *
      * @param userlist $userlist
      */
@@ -102,7 +102,7 @@ class provider implements
     }
 
     /**
-     * Exporte les donnees d'un utilisateur.
+     * Exports the data of a user.
      *
      * @param approved_contextlist $contextlist
      */
@@ -146,7 +146,7 @@ class provider implements
     }
 
     /**
-     * Supprime toutes les donnees d'un contexte.
+     * Deletes all the data of a context.
      *
      * @param \context $context
      */
@@ -163,7 +163,7 @@ class provider implements
     }
 
     /**
-     * Supprime les donnees d'un utilisateur.
+     * Deletes the data of a user.
      *
      * @param approved_contextlist $contextlist
      */
@@ -184,7 +184,7 @@ class provider implements
     }
 
     /**
-     * Supprime les donnees de plusieurs utilisateurs.
+     * Deletes the data of several users.
      *
      * @param approved_userlist $userlist
      */

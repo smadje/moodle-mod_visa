@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<XMLDB PATH="mod/visa/db" VERSION="20261122" COMMENT="Tables du module mod_visa"
+<XMLDB PATH="mod/visa/db" VERSION="20261122" COMMENT="Tables of the mod_visa module"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd"
 >
   <TABLES>
-    <TABLE NAME="visa" COMMENT="Une ligne par activite Visas">
+    <TABLE NAME="visa" COMMENT="One row per sign-off activity">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="course" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
@@ -22,12 +22,12 @@
         <INDEX NAME="course" UNIQUE="false" FIELDS="course"/>
       </INDEXES>
     </TABLE>
-    <TABLE NAME="visa_checkpoint" COMMENT="Points de controle d'une activite">
+    <TABLE NAME="visa_checkpoint" COMMENT="Checkpoints of an activity">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="visaid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
         <FIELD NAME="name" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false"/>
-        <FIELD NAME="code" TYPE="char" LENGTH="40" NOTNULL="true" DEFAULT="" SEQUENCE="false" COMMENT="Repere a ecrire dans le support : [[visa:code]]"/>
+        <FIELD NAME="code" TYPE="char" LENGTH="40" NOTNULL="true" DEFAULT="" SEQUENCE="false" COMMENT="Marker to write in the course material: [[visa:code]]"/>
         <FIELD NAME="expected" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
         <FIELD NAME="memo" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
         <FIELD NAME="scale" TYPE="char" LENGTH="255" NOTNULL="true" DEFAULT="1" SEQUENCE="false"/>
@@ -42,7 +42,7 @@
         <KEY NAME="visaid" TYPE="foreign" FIELDS="visaid" REFTABLE="visa" REFFIELDS="id"/>
       </KEYS>
     </TABLE>
-    <TABLE NAME="visa_request" COMMENT="Une ligne par demande de visa (un essai)">
+    <TABLE NAME="visa_request" COMMENT="One row per sign-off request (one attempt)">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="visaid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
@@ -66,7 +66,7 @@
         <INDEX NAME="visaid-status" UNIQUE="false" FIELDS="visaid, status"/>
       </INDEXES>
     </TABLE>
-    <TABLE NAME="visa_result" COMMENT="Etat courant d'un etudiant sur un point de controle">
+    <TABLE NAME="visa_result" COMMENT="Current status of a student for a checkpoint">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="visaid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>

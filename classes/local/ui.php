@@ -20,20 +20,20 @@ use html_writer;
 use moodle_url;
 
 /**
- * Construction des ecrans du module (etudiant, file d'attente, grille, parametrage).
+ * Builds the screens of the module (student, queue, grid, configuration).
  *
  * @package    mod_visa
  * @copyright  2026 Saint Joseph La Salle Troyes
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class ui {
-    /** Orange des absences : pastille « Absent » et note recalculee. */
+    /** Orange used for absences: "Absent" badge and rescaled grade. */
     const ORANGE = '#d9480f';
 
     /**
-     * Note de l'activite mise en forme, en orange si elle est recalculee pour absence.
+     * Formatted activity grade, in orange if it is rescaled because of an absence.
      *
-     * @param \stdClass $summary resultat de manager::grade_summary()
+     * @param \stdClass $summary result of manager::grade_summary()
      * @return string
      */
     public static function grade_html(\stdClass $summary): string {
@@ -49,14 +49,14 @@ class ui {
     }
 
     /**
-     * Formulaire POST vers action.php.
+     * POST form to action.php.
      *
      * @param \cm_info|\stdClass $cm
      * @param string $action
-     * @param array $hidden champs caches supplementaires
-     * @param string $inner contenu (boutons, champs)
-     * @param string $tab onglet de retour
-     * @param string $class classes CSS du formulaire
+     * @param array $hidden additional hidden fields
+     * @param string $inner content (buttons, fields)
+     * @param string $tab return tab
+     * @param string $class CSS classes of the form
      * @return string
      */
     public static function form(
@@ -80,7 +80,7 @@ class ui {
     }
 
     /**
-     * Bouton de formulaire.
+     * Form button.
      *
      * @param string $label
      * @param string $class
@@ -92,10 +92,10 @@ class ui {
     }
 
     /**
-     * Libelle et couleur d'un etat de resultat.
+     * Label and colour of a result status.
      *
      * @param int $status
-     * @return array [libelle, classe Bootstrap]
+     * @return array [label, Bootstrap class]
      */
     public static function status_info(int $status): array {
         return match ($status) {
@@ -110,7 +110,7 @@ class ui {
     }
 
     /**
-     * Pastille d'etat.
+     * Status badge.
      *
      * @param int $status
      * @return string
@@ -122,7 +122,7 @@ class ui {
     }
 
     /**
-     * Bareme en clair : "Essai 1 : 2 · Essai 2 : 1".
+     * Scale in plain text: "Attempt 1: 2 · Attempt 2: 1".
      *
      * @param \stdClass $checkpoint
      * @return string
@@ -140,7 +140,7 @@ class ui {
     }
 
     /**
-     * Corrige d'un point de controle, mis en forme.
+     * Formatted answer key of a checkpoint.
      *
      * @param \stdClass $checkpoint
      * @param \context_module $context
@@ -189,7 +189,7 @@ class ui {
     }
 
     /**
-     * Pieces jointes du corrige d'un point de controle, par ordre alphabetique.
+     * Answer key attachments of a checkpoint, in alphabetical order.
      *
      * @param \stdClass $checkpoint
      * @param \context_module $context
@@ -207,7 +207,7 @@ class ui {
     }
 
     /**
-     * Ecran de l'etudiant : la liste de ses visas.
+     * Student screen: the list of their sign-offs.
      *
      * @param \stdClass $visa
      * @param \cm_info|\stdClass $cm
@@ -251,9 +251,9 @@ class ui {
     }
 
     /**
-     * Bloc d'un visa pour l'etudiant : etat, bouton de demande, corrige s'il est ouvert.
+     * Sign-off block for the student: status, request button, answer key if it is open.
      *
-     * Sert a la fois dans l'activite et dans le support de cours (repere [[visa:code]]).
+     * Used both in the activity and in the course material ([[visa:code]] marker).
      *
      * @param \stdClass $visa
      * @param \cm_info|\stdClass $cm
@@ -372,7 +372,7 @@ class ui {
     }
 
     /**
-     * File d'attente de l'enseignant.
+     * Teacher queue.
      *
      * @param \stdClass $visa
      * @param \cm_info|\stdClass $cm
@@ -450,7 +450,7 @@ class ui {
     }
 
     /**
-     * Grille de suivi : etudiants en lignes, visas en colonnes.
+     * Tracking grid: students in rows, sign-offs in columns.
      *
      * @param \stdClass $visa
      * @param \cm_info|\stdClass $cm
@@ -532,7 +532,7 @@ class ui {
                 );
                 $link = html_writer::link($url, $label, ['class' => 'd-block text-decoration-none text-reset']);
                 if ($cangrant && manager::is_closable_in_bulk($status)) {
-                    // Cloture sans visa directement dans la case : note (0 par defaut) et bouton.
+                    // Closing without sign-off directly in the cell: grade (0 by default) and button.
                     $maxpoints = manager::format_points(manager::scale_of($checkpoint)[0]);
                     $inner = html_writer::empty_tag('input', [
                         'type' => 'text', 'inputmode' => 'decimal', 'name' => 'points', 'value' => '0',
@@ -578,7 +578,7 @@ class ui {
     }
 
     /**
-     * Barre d'actions de l'enseignant (ouvrir/fermer les demandes, devoiler).
+     * Teacher action bar (open/close requests, reveal).
      *
      * @param \stdClass $visa
      * @param \cm_info|\stdClass $cm
@@ -624,7 +624,7 @@ class ui {
     }
 
     /**
-     * Onglet de parametrage : liste des points de controle.
+     * Configuration tab: list of checkpoints.
      *
      * @param \stdClass $visa
      * @param \cm_info|\stdClass $cm
@@ -712,11 +712,11 @@ class ui {
     }
 
     /**
-     * Script de rafraichissement automatique d'une zone.
+     * Auto-refresh script for a region.
      *
      * @param \cm_info|\stdClass $cm
-     * @param string $what mine, queue ou grid
-     * @return string code JavaScript
+     * @param string $what mine, queue or grid
+     * @return string JavaScript code
      */
     public static function poll_js(\cm_info|\stdClass $cm, string $what): string {
         $url = (new moodle_url('/mod/visa/poll.php', ['id' => $cm->id, 'what' => $what, 'sesskey' => sesskey()]))->out(false);
@@ -760,7 +760,7 @@ JS;
     }
 
     /**
-     * Zone rafraichie automatiquement.
+     * Region refreshed automatically.
      *
      * @param string $html
      * @return string

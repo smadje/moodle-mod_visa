@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Mises a jour de la base de donnees.
+ * Database upgrades.
  *
  * @package    mod_visa
  * @copyright  2026 Saint Joseph La Salle Troyes
@@ -23,7 +23,7 @@
  */
 
 /**
- * Applique les mises a jour.
+ * Applies the upgrades.
  *
  * @param int $oldversion
  * @return bool
@@ -33,7 +33,7 @@ function xmldb_visa_upgrade($oldversion) {
     $dbman = $DB->get_manager();
 
     if ($oldversion < 2026112200) {
-        // Repere du point de controle, a ecrire dans le support : [[visa:code]].
+        // Checkpoint marker, to be written in the course material: [[visa:code]].
         $table = new xmldb_table('visa_checkpoint');
         $field = new xmldb_field('code', XMLDB_TYPE_CHAR, '40', null, XMLDB_NOTNULL, null, '', 'name');
         if (!$dbman->field_exists($table, $field)) {
@@ -48,8 +48,8 @@ function xmldb_visa_upgrade($oldversion) {
     }
 
     if ($oldversion < 2026120206) {
-        // Une version d'essai (2026120205, non publiee) ajoutait des champs de reglage a
-        // l'activite. Ils sont retires la ou elle a ete installee ; sans effet ailleurs.
+        // A trial version (2026120205, never published) added settings fields to
+        // the activity. They are removed where it was installed; no effect elsewhere.
         $table = new xmldb_table('visa');
         foreach (['queueorder', 'urgentmode', 'absentmode', 'sequential', 'confirmclose'] as $name) {
             $field = new xmldb_field($name);

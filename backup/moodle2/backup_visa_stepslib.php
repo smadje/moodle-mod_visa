@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Structure de la sauvegarde de l'activite Visas.
+ * Backup structure of the sign-off activity.
  *
  * @package    mod_visa
  * @copyright  2026 Saint Joseph La Salle Troyes
@@ -23,11 +23,11 @@
  */
 
 /**
- * Structure de la sauvegarde.
+ * Backup structure.
  */
 class backup_visa_activity_structure_step extends backup_activity_structure_step {
     /**
-     * Definit la structure.
+     * Defines the structure.
      *
      * @return backup_nested_element
      */

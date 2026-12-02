@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Version du plugin mod_visa.
+ * Version of the mod_visa plugin.
  *
  * @package    mod_visa
  * @copyright  2026 Saint Joseph La Salle Troyes

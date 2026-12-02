@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Traitement des actions (demande, decision, devoilement, parametrage).
+ * Action handling (request, decision, reveal, configuration).
  *
  * @package    mod_visa
  * @copyright  2026 Saint Joseph La Salle Troyes
@@ -57,7 +57,7 @@ if ($cpid) {
     $checkpoint = $DB->get_record('visa_checkpoint', ['id' => $cpid, 'visaid' => $visa->id], '*', MUST_EXIST);
 }
 
-// Page de confirmation avant une action sensible.
+// Confirmation page before a sensitive action.
 $askconfirm = function (string $message, array $params, moodle_url $return) use ($OUTPUT) {
     echo $OUTPUT->header();
     $yes = new moodle_url('/mod/visa/action.php', $params + ['confirm' => 1, 'sesskey' => sesskey()]);
@@ -152,11 +152,11 @@ switch ($action) {
             throw new moodle_exception('usernotincourse');
         }
         if ($back !== 'cell' && $tab === 'grid') {
-            // Cloture depuis la grille : on revient sur la ligne de l'etudiant.
+            // Closing from the grid: return to the student's row.
             $return->set_anchor('mod-visa-u' . $userid);
         }
         if (optional_param('absent', 0, PARAM_BOOL)) {
-            // Bouton ABS : visa ferme, corrige ouvert, visa sorti du calcul de la note.
+            // ABS button: sign-off closed, answer key open, sign-off left out of the grade.
             if (manager::mark_absent($visa, $checkpoint, $userid, $USER->id)) {
                 $message = get_string('absentdone', 'visa', [
                     'name' => fullname(core_user::get_user($userid, '*', MUST_EXIST)),
@@ -203,7 +203,7 @@ switch ($action) {
         $comment = optional_param('comment', '', PARAM_TEXT);
         $closed = 0;
         foreach (optional_param_array('users', [], PARAM_INT) as $targetid) {
-            // Seuls les visas ni termines ni en attente dans la file sont clotures en groupe.
+            // Only sign-offs that are neither finished nor pending in the queue are closed in bulk.
             if (
                 !is_enrolled($context, $targetid, 'mod/visa:request')
                     || !manager::is_closable_in_bulk((int)manager::result($checkpoint, $targetid)->status)

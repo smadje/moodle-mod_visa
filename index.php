@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Liste des activites Visas d'un cours.
+ * List of the sign-off activities of a course.
  *
  * @package    mod_visa
  * @copyright  2026 Saint Joseph La Salle Troyes

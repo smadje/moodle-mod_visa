@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Page principale : ecran etudiant ou onglets enseignant.
+ * Main page: student screen or teacher tabs.
  *
  * @package    mod_visa
  * @copyright  2026 Saint Joseph La Salle Troyes
@@ -48,7 +48,7 @@ if ($canmanage) {
     $tabs[] = 'checkpoints';
 }
 if ($tabs && !in_array($tab, $tabs)) {
-    // Sans point de controle, l'enseignant arrive directement sur le parametrage.
+    // Without any checkpoint, the teacher lands directly on the configuration tab.
     $empty = !$DB->record_exists('visa_checkpoint', ['visaid' => $visa->id]);
     $tab = ($empty && $canmanage) ? 'checkpoints' : $tabs[0];
 }

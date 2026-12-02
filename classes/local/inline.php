@@ -20,18 +20,18 @@ use html_writer;
 use moodle_url;
 
 /**
- * Affichage des visas dans le support de cours, a l'endroit du repere [[visa:code]].
+ * Display of sign-offs in the course material, where the [[visa:code]] marker is written.
  *
  * @package    mod_visa
  * @copyright  2026 Saint Joseph La Salle Troyes
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class inline {
-    /** Forme autorisee d'un repere. */
+    /** Allowed format of a marker. */
     const CODE_PATTERN = '/^[a-z0-9_-]{1,40}$/';
 
     /**
-     * Texte a ecrire dans le support pour un repere.
+     * Text to write in the course material for a marker.
      *
      * @param string $code
      * @return string
@@ -41,9 +41,9 @@ class inline {
     }
 
     /**
-     * Nettoie une liste de reperes recue du navigateur.
+     * Cleans a list of markers received from the browser.
      *
-     * @param string $raw reperes separes par des virgules
+     * @param string $raw comma-separated markers
      * @return string[]
      */
     public static function clean_codes(string $raw): array {
@@ -58,11 +58,11 @@ class inline {
     }
 
     /**
-     * Retrouve les points de controle d'un cours a partir de leurs reperes.
+     * Finds the checkpoints of a course from their markers.
      *
      * @param \stdClass $course
      * @param string[] $codes
-     * @return array repere => [visa, cm, contexte, point de controle]
+     * @return array marker => [visa, cm, context, checkpoint]
      */
     public static function find(\stdClass $course, array $codes): array {
         global $DB;
@@ -95,7 +95,7 @@ class inline {
     }
 
     /**
-     * Bloc affiche a l'enseignant a la place du repere.
+     * Block shown to the teacher in place of the marker.
      *
      * @param \stdClass $visa
      * @param \cm_info $cm
@@ -136,12 +136,12 @@ class inline {
     }
 
     /**
-     * Blocs a afficher pour une liste de reperes.
+     * Blocks to display for a list of markers.
      *
      * @param \stdClass $course
      * @param string[] $codes
      * @param int $userid
-     * @return array repere => HTML
+     * @return array marker => HTML
      */
     public static function blocks(\stdClass $course, array $codes, int $userid): array {
         $found = self::find($course, $codes);
@@ -170,11 +170,11 @@ class inline {
     }
 
     /**
-     * Script charge sur les pages du cours : remplace les reperes par les blocs,
-     * envoie les demandes sans quitter la page et rafraichit l'affichage.
+     * Script loaded on the course pages: replaces the markers with the blocks,
+     * sends the requests without leaving the page and refreshes the display.
      *
      * @param int $courseid
-     * @return string code JavaScript
+     * @return string JavaScript code
      */
     public static function js(int $courseid): string {
         $url = json_encode((new moodle_url('/mod/visa/inline.php'))->out(false));
@@ -203,7 +203,7 @@ class inline {
         return block;
     };
 
-    // Remplace chaque repere [[visa:code]] trouve dans le texte de la page par un bloc vide.
+    // Replaces each [[visa:code]] marker found in the page text with an empty block.
     var scan = function() {
         var root = document.body;
         var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
@@ -214,7 +214,7 @@ class inline {
                 continue;
             }
             if (node.parentElement.closest(names)) {
-                // Dans un menu ou un titre, le repere est simplement efface.
+                // In a menu or a heading, the marker is simply removed.
                 node.nodeValue = node.nodeValue.replace(/\\[\\[visa:[a-z0-9_-]{1,40}\\]\\]/gi, '');
                 continue;
             }
@@ -309,7 +309,7 @@ class inline {
         });
     };
 
-    // Les boutons du bloc agissent sans quitter la page.
+    // The block buttons act without leaving the page.
     document.addEventListener('submit', function(event) {
         var form = event.target;
         if (!form || !form.closest || !form.closest('.mod-visa-inline')) {
@@ -344,7 +344,7 @@ class inline {
     }
     setInterval(refresh, 8000);
     document.addEventListener('visibilitychange', refresh);
-    // Le contenu du cours peut etre recharge sans changer de page (mode edition).
+    // The course content can be reloaded without changing page (editing mode).
     new MutationObserver(function(mutations) {
         for (var i = 0; i < mutations.length; i++) {
             var target = mutations[i].target;

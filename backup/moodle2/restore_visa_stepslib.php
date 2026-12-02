@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Structure de la restauration de l'activite Visas.
+ * Restore structure of the sign-off activity.
  *
  * @package    mod_visa
  * @copyright  2026 Saint Joseph La Salle Troyes
@@ -23,11 +23,11 @@
  */
 
 /**
- * Structure de la restauration.
+ * Restore structure.
  */
 class restore_visa_activity_structure_step extends restore_activity_structure_step {
     /**
-     * Definit les chemins a traiter.
+     * Defines the paths to process.
      *
      * @return array
      */
@@ -50,7 +50,7 @@ class restore_visa_activity_structure_step extends restore_activity_structure_st
     }
 
     /**
-     * Restaure l'activite.
+     * Restores the activity.
      *
      * @param array $data
      */
@@ -63,7 +63,7 @@ class restore_visa_activity_structure_step extends restore_activity_structure_st
     }
 
     /**
-     * Restaure un point de controle.
+     * Restores a checkpoint.
      *
      * @param array $data
      */
@@ -73,7 +73,7 @@ class restore_visa_activity_structure_step extends restore_activity_structure_st
         $oldid = $data->id;
         $data->visaid = $this->get_new_parentid('visa');
         if (!$this->get_setting_value('userinfo')) {
-            // Sans les donnees des etudiants, le corrige repart verrouille.
+            // Without student data, the answer key starts locked again.
             $data->revealed = 0;
         }
         $newid = $DB->insert_record('visa_checkpoint', $data);
@@ -81,7 +81,7 @@ class restore_visa_activity_structure_step extends restore_activity_structure_st
     }
 
     /**
-     * Restaure une demande.
+     * Restores a request.
      *
      * @param array $data
      */
@@ -98,7 +98,7 @@ class restore_visa_activity_structure_step extends restore_activity_structure_st
     }
 
     /**
-     * Restaure un resultat.
+     * Restores a result.
      *
      * @param array $data
      */
@@ -114,7 +114,7 @@ class restore_visa_activity_structure_step extends restore_activity_structure_st
     }
 
     /**
-     * Restaure les fichiers.
+     * Restores the files.
      */
     protected function after_execute() {
         $this->add_related_files('mod_visa', 'intro', null);

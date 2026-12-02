@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Chaines de langue du module mod_visa (en).
+ * Language strings of the mod_visa module (en).
  *
  * @package    mod_visa
  * @copyright  2026 Saint Joseph La Salle Troyes

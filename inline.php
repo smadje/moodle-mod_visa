@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Visas affiches dans le support de cours : etat des blocs, demande et annulation.
+ * Sign-offs shown in the course material: block status, request and cancellation.
  *
  * @package    mod_visa
  * @copyright  2026 Saint Joseph La Salle Troyes

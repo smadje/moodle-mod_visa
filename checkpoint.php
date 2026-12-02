@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Creation ou modification d'un point de controle.
+ * Creation or editing of a checkpoint.
  *
  * @package    mod_visa
  * @copyright  2026 Saint Joseph La Salle Troyes
