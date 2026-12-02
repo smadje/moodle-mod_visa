@@ -90,6 +90,7 @@ $string['expected_help'] = 'Ce que l\'étudiant doit savoir présenter pour obte
 $string['giveback'] = 'Rendre un essai';
 $string['gradeadjusted'] = 'Note recalculée (absence) : les visas « Absent » ne comptent pas.';
 $string['history'] = 'Historique';
+$string['labelcolon'] = '{$a} :';
 $string['marker'] = 'Repère à écrire dans le support';
 $string['markerinfo'] = 'Pour afficher un visa dans le support, écris son repère à l\'endroit voulu d\'une « Zone texte et média », sous l\'exercice. Le bouton de demande, l\'état du visa et le corrigé s\'afficheront à cet endroit, sans que l\'étudiant quitte la page du cours.';
 $string['markerunknown'] = 'Repère de visa inconnu : « {$a} ». Vérifie le repère dans l\'onglet « Points de contrôle » de l\'activité Visas. (Message visible par les enseignants seulement.)';
