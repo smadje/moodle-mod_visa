@@ -5,6 +5,14 @@
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
  * Fonctions appelees par Moodle pour le module mod_visa.
@@ -13,8 +21,6 @@
  * @copyright  2026 Saint Joseph La Salle Troyes
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-
-defined('MOODLE_INTERNAL') || die();
 
 use mod_visa\local\manager;
 
@@ -236,8 +242,10 @@ function visa_pluginfile($course, $cm, $context, $filearea, $args, $forcedownloa
     }
     $isteacher = has_any_capability(['mod/visa:grant', 'mod/visa:manage'], $context);
     if (!$isteacher) {
-        if (!has_capability('mod/visa:view', $context)
-                || !manager::is_unlocked($checkpoint, manager::result($checkpoint, $USER->id))) {
+        if (
+            !has_capability('mod/visa:view', $context)
+                || !manager::is_unlocked($checkpoint, manager::result($checkpoint, $USER->id))
+        ) {
             return false;
         }
     }

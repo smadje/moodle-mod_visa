@@ -5,6 +5,14 @@
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
  * Visas affiches dans le support de cours : etat des blocs, demande et annulation.
@@ -55,8 +63,10 @@ if ($action !== '') {
             'type' => $result === 'ok' ? 'success' : 'warning',
         ];
     } else if ($action === 'cancel') {
-        $pending = $DB->get_record('visa_request',
-            ['checkpointid' => $checkpoint->id, 'userid' => $userid, 'status' => manager::Q_PENDING]);
+        $pending = $DB->get_record(
+            'visa_request',
+            ['checkpointid' => $checkpoint->id, 'userid' => $userid, 'status' => manager::Q_PENDING]
+        );
         if ($pending) {
             manager::close_request($pending, manager::Q_CANCELLED_STUDENT, $userid);
             $message = ['code' => $code, 'text' => get_string('requestcancelled', 'visa'), 'type' => 'info'];

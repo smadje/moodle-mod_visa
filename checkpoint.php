@@ -5,6 +5,14 @@
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
  * Creation ou modification d'un point de controle.
@@ -46,10 +54,24 @@ if ($cpid) {
     $checkpoint = (object)['id' => null, 'corrige' => '', 'corrigeformat' => FORMAT_HTML, 'scale' => '1',
         'code' => manager::suggest_code($course->id)];
 }
-$checkpoint = file_prepare_standard_editor($checkpoint, 'corrige', $editoroptions, $context,
-    'mod_visa', 'corrige', $checkpoint->id);
-$checkpoint = file_prepare_standard_filemanager($checkpoint, 'corrigefiles', $fileoptions, $context,
-    'mod_visa', 'corrigefiles', $checkpoint->id);
+$checkpoint = file_prepare_standard_editor(
+    $checkpoint,
+    'corrige',
+    $editoroptions,
+    $context,
+    'mod_visa',
+    'corrige',
+    $checkpoint->id
+);
+$checkpoint = file_prepare_standard_filemanager(
+    $checkpoint,
+    'corrigefiles',
+    $fileoptions,
+    $context,
+    'mod_visa',
+    'corrigefiles',
+    $checkpoint->id
+);
 $checkpoint->cp = $cpid;
 unset($checkpoint->id);
 $checkpoint->id = $cm->id;
@@ -80,10 +102,24 @@ if ($form->is_cancelled()) {
         $record->id = $DB->insert_record('visa_checkpoint', $record);
     }
     $data->id = $record->id;
-    $data = file_postupdate_standard_editor($data, 'corrige', $editoroptions, $context,
-        'mod_visa', 'corrige', $record->id);
-    file_postupdate_standard_filemanager($data, 'corrigefiles', $fileoptions, $context,
-        'mod_visa', 'corrigefiles', $record->id);
+    $data = file_postupdate_standard_editor(
+        $data,
+        'corrige',
+        $editoroptions,
+        $context,
+        'mod_visa',
+        'corrige',
+        $record->id
+    );
+    file_postupdate_standard_filemanager(
+        $data,
+        'corrigefiles',
+        $fileoptions,
+        $context,
+        'mod_visa',
+        'corrigefiles',
+        $record->id
+    );
     $DB->update_record('visa_checkpoint', (object)[
         'id' => $record->id, 'corrige' => $data->corrige, 'corrigeformat' => $data->corrigeformat,
     ]);

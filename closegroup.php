@@ -5,6 +5,14 @@
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
  * Cloture en groupe : note commune pour les etudiants qui n'ont pas demande un visa.
@@ -65,8 +73,11 @@ if (!$targets) {
 }
 
 $inner = html_writer::div(get_string('closegroupinfo', 'visa'), 'alert alert-info');
-$inner .= html_writer::tag('label', get_string('closepoints', 'visa', manager::format_points($scale[0])),
-    ['for' => 'mod-visa-closepoints', 'class' => 'form-label mb-1']);
+$inner .= html_writer::tag(
+    'label',
+    get_string('closepoints', 'visa', manager::format_points($scale[0])),
+    ['for' => 'mod-visa-closepoints', 'class' => 'form-label mb-1']
+);
 $inner .= html_writer::empty_tag('input', [
     'type' => 'text', 'inputmode' => 'decimal', 'name' => 'points', 'id' => 'mod-visa-closepoints',
     'value' => '0', 'class' => 'form-control mb-2', 'style' => 'max-width: 8rem;',
@@ -80,21 +91,28 @@ $inner .= html_writer::tag('textarea', '', [
 $toggle = html_writer::empty_tag('input', [
     'type' => 'checkbox', 'id' => 'mod-visa-closeall', 'class' => 'form-check-input me-2', 'checked' => 'checked',
 ]);
-$inner .= html_writer::div($toggle . html_writer::tag('label', get_string('closegroupall', 'visa'),
-    ['for' => 'mod-visa-closeall', 'class' => 'form-check-label fw-bold']), 'form-check mb-2');
+$inner .= html_writer::div($toggle . html_writer::tag(
+    'label',
+    get_string('closegroupall', 'visa'),
+    ['for' => 'mod-visa-closeall', 'class' => 'form-check-label fw-bold']
+), 'form-check mb-2');
 foreach ($targets as $targetid => $status) {
     $box = html_writer::empty_tag('input', [
         'type' => 'checkbox', 'name' => 'users[]', 'value' => $targetid, 'id' => 'mod-visa-close-' . $targetid,
         'class' => 'form-check-input me-2 mod-visa-closebox', 'checked' => 'checked',
     ]);
-    $label = html_writer::tag('label', fullname($users[$targetid]) . ' ' . ui::badge($status),
-        ['for' => 'mod-visa-close-' . $targetid, 'class' => 'form-check-label']);
+    $label = html_writer::tag(
+        'label',
+        fullname($users[$targetid]) . ' ' . ui::badge($status),
+        ['for' => 'mod-visa-close-' . $targetid, 'class' => 'form-check-label']
+    );
     $inner .= html_writer::div($box . $label, 'form-check mb-1');
 }
 $inner .= html_writer::div(
     ui::button(get_string('closegroupsubmit', 'visa'), 'btn btn-primary') .
     html_writer::link($gridurl, get_string('cancel'), ['class' => 'btn btn-secondary']),
-    'd-flex flex-wrap gap-2 mt-3');
+    'd-flex flex-wrap gap-2 mt-3'
+);
 echo ui::form($cm, 'closegroup', ['cp' => $cpid], $inner, 'grid', '');
 
 $PAGE->requires->js_amd_inline(<<<JS

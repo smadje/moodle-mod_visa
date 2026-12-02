@@ -5,6 +5,14 @@
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
  * Traitement des actions (demande, decision, devoilement, parametrage).
@@ -49,14 +57,8 @@ if ($cpid) {
     $checkpoint = $DB->get_record('visa_checkpoint', ['id' => $cpid, 'visaid' => $visa->id], '*', MUST_EXIST);
 }
 
-/**
- * Page de confirmation avant une action sensible.
- *
- * @param string $message
- * @param array $params parametres a renvoyer
- * @param moodle_url $return
- */
-$askconfirm = function(string $message, array $params, moodle_url $return) use ($OUTPUT) {
+// Page de confirmation avant une action sensible.
+$askconfirm = function (string $message, array $params, moodle_url $return) use ($OUTPUT) {
     echo $OUTPUT->header();
     $yes = new moodle_url('/mod/visa/action.php', $params + ['confirm' => 1, 'sesskey' => sesskey()]);
     echo $OUTPUT->confirm($message, $yes, $return);
@@ -77,8 +79,10 @@ switch ($action) {
 
     case 'cancel':
         require_capability('mod/visa:request', $context);
-        $pending = $DB->get_record('visa_request',
-            ['checkpointid' => $checkpoint->id, 'userid' => $USER->id, 'status' => manager::Q_PENDING]);
+        $pending = $DB->get_record(
+            'visa_request',
+            ['checkpointid' => $checkpoint->id, 'userid' => $USER->id, 'status' => manager::Q_PENDING]
+        );
         if ($pending) {
             manager::close_request($pending, manager::Q_CANCELLED_STUDENT, $USER->id);
             $message = get_string('requestcancelled', 'visa');
@@ -129,8 +133,11 @@ switch ($action) {
     case 'reset':
         require_capability('mod/visa:grant', $context);
         if (!$confirm) {
-            $askconfirm(get_string('confirmreset', 'visa'),
-                ['id' => $cm->id, 'action' => 'reset', 'cp' => $cpid, 'user' => $userid, 'back' => 'cell'], $return);
+            $askconfirm(
+                get_string('confirmreset', 'visa'),
+                ['id' => $cm->id, 'action' => 'reset', 'cp' => $cpid, 'user' => $userid, 'back' => 'cell'],
+                $return
+            );
         }
         manager::reset_result($visa, $checkpoint, $userid, $USER->id);
         $message = get_string('resultreset', 'visa');
@@ -197,8 +204,10 @@ switch ($action) {
         $closed = 0;
         foreach (optional_param_array('users', [], PARAM_INT) as $targetid) {
             // Seuls les visas ni termines ni en attente dans la file sont clotures en groupe.
-            if (!is_enrolled($context, $targetid, 'mod/visa:request')
-                    || !manager::is_closable_in_bulk((int)manager::result($checkpoint, $targetid)->status)) {
+            if (
+                !is_enrolled($context, $targetid, 'mod/visa:request')
+                    || !manager::is_closable_in_bulk((int)manager::result($checkpoint, $targetid)->status)
+            ) {
                 continue;
             }
             if (manager::close_with_grade($visa, $checkpoint, $targetid, $points, $comment, $USER->id)) {
@@ -216,9 +225,15 @@ switch ($action) {
         require_capability('mod/visa:grant', $context);
         $targets = $checkpoint ? [$checkpoint] : manager::checkpoints($visa->id);
         if ($action === 'reveal' && !$confirm) {
-            $askconfirm(get_string($checkpoint ? 'confirmreveal' : 'confirmrevealall', 'visa',
-                    $checkpoint ? format_string($checkpoint->name) : null),
-                ['id' => $cm->id, 'action' => 'reveal', 'cp' => $cpid, 'tab' => $tab], $return);
+            $askconfirm(
+                get_string(
+                    $checkpoint ? 'confirmreveal' : 'confirmrevealall',
+                    'visa',
+                    $checkpoint ? format_string($checkpoint->name) : null
+                ),
+                ['id' => $cm->id, 'action' => 'reveal', 'cp' => $cpid, 'tab' => $tab],
+                $return
+            );
         }
         foreach ($targets as $target) {
             manager::set_revealed($visa, $target, $action === 'reveal', $USER->id);
@@ -241,8 +256,11 @@ switch ($action) {
     case 'deletecp':
         require_capability('mod/visa:manage', $context);
         if (!$confirm) {
-            $askconfirm(get_string('confirmdeletecp', 'visa', format_string($checkpoint->name)),
-                ['id' => $cm->id, 'action' => 'deletecp', 'cp' => $cpid, 'tab' => 'checkpoints'], $return);
+            $askconfirm(
+                get_string('confirmdeletecp', 'visa', format_string($checkpoint->name)),
+                ['id' => $cm->id, 'action' => 'deletecp', 'cp' => $cpid, 'tab' => 'checkpoints'],
+                $return
+            );
         }
         manager::delete_checkpoint($visa, $checkpoint, $context);
         $message = get_string('checkpointdeleted', 'visa');

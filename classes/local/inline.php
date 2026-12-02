@@ -5,6 +5,14 @@
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 namespace mod_visa\local;
 
@@ -95,8 +103,12 @@ class inline {
      * @param \stdClass $checkpoint
      * @return string
      */
-    protected static function teacher_block(\stdClass $visa, \cm_info $cm, \context_module $context,
-            \stdClass $checkpoint): string {
+    protected static function teacher_block(
+        \stdClass $visa,
+        \cm_info $cm,
+        \context_module $context,
+        \stdClass $checkpoint
+    ): string {
         global $DB;
         $pending = $DB->count_records('visa_request', ['visaid' => $visa->id, 'status' => manager::Q_PENDING]);
         $head = html_writer::tag('span', format_string($checkpoint->name), ['class' => 'h5 mb-0 me-2']);
@@ -105,14 +117,21 @@ class inline {
             $head .= ' ' . html_writer::span(get_string('revealedbadge', 'visa'), 'badge text-bg-dark');
         }
         $body = html_writer::div($head, 'd-flex flex-wrap align-items-center gap-1 mb-2');
-        $body .= html_writer::div(get_string('scale', 'visa') . ' : ' . ui::scale_text($checkpoint),
-            'small text-muted mb-2');
+        $body .= html_writer::div(
+            get_string('scale', 'visa') . ' : ' . ui::scale_text($checkpoint),
+            'small text-muted mb-2'
+        );
         $queueurl = new moodle_url('/mod/visa/view.php', ['id' => $cm->id, 'tab' => 'queue']);
-        $body .= html_writer::div(html_writer::link($queueurl, get_string('queuecount', 'visa', $pending),
-            ['class' => 'btn btn-sm ' . ($pending ? 'btn-warning' : 'btn-outline-secondary')]), 'mb-2');
-        $body .= html_writer::tag('details',
+        $body .= html_writer::div(html_writer::link(
+            $queueurl,
+            get_string('queuecount', 'visa', $pending),
+            ['class' => 'btn btn-sm ' . ($pending ? 'btn-warning' : 'btn-outline-secondary')]
+        ), 'mb-2');
+        $body .= html_writer::tag(
+            'details',
             html_writer::tag('summary', get_string('corrige', 'visa')) .
-            html_writer::div(ui::corrige_html($checkpoint, $context), 'mod-visa-corrige border-top pt-2 mt-2'));
+            html_writer::div(ui::corrige_html($checkpoint, $context), 'mod-visa-corrige border-top pt-2 mt-2')
+        );
         return html_writer::div(html_writer::div($body, 'card-body'), 'card mb-3 border-secondary');
     }
 
@@ -133,8 +152,10 @@ class inline {
             $blocks[$code] = '';
             if (!isset($found[$code])) {
                 if ($canedit) {
-                    $blocks[$code] = html_writer::div(get_string('markerunknown', 'visa', s($code)),
-                        'alert alert-warning');
+                    $blocks[$code] = html_writer::div(
+                        get_string('markerunknown', 'visa', s($code)),
+                        'alert alert-warning'
+                    );
                 }
                 continue;
             }
