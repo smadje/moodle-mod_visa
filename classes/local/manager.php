@@ -213,15 +213,25 @@ class manager {
     }
 
     /**
-     * File d'attente : demandes urgentes d'abord, puis par ordre d'arrivee.
+     * File d'attente, les etudiants les plus en retard d'abord.
+     *
+     * Ordre : position du visa dans la sequence (le visa 1 passe avant le visa 2),
+     * puis demandes urgentes, puis ordre d'arrivee. L'urgence ne departage donc
+     * que les demandes portant sur le meme visa.
      *
      * @param int $visaid
-     * @return \stdClass[]
+     * @return \stdClass[] demandes indexees par id
      */
     public static function queue(int $visaid): array {
         global $DB;
-        return $DB->get_records('visa_request', ['visaid' => $visaid, 'status' => self::Q_PENDING],
-            'urgent DESC, timecreated ASC, id ASC');
+        $queue = $DB->get_records('visa_request', ['visaid' => $visaid, 'status' => self::Q_PENDING],
+            'timecreated ASC, id ASC');
+        $positions = array_flip(array_keys(self::checkpoints($visaid)));
+        uasort($queue, function($a, $b) use ($positions) {
+            return [$positions[$a->checkpointid] ?? PHP_INT_MAX, -(int)$a->urgent, (int)$a->timecreated, (int)$a->id]
+                <=> [$positions[$b->checkpointid] ?? PHP_INT_MAX, -(int)$b->urgent, (int)$b->timecreated, (int)$b->id];
+        });
+        return $queue;
     }
 
     /**
