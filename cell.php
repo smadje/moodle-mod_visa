@@ -5,6 +5,14 @@
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
  * Detail d'une case de la grille : etat, historique et actions de l'enseignant.
@@ -67,11 +75,17 @@ if (!in_array($status, [manager::R_VALIDATED, manager::R_CLOSED, manager::R_ABSE
         'placeholder' => get_string('commentplaceholder', 'visa'),
         'aria-label' => get_string('teachercomment', 'visa'),
     ]);
-    $buttons = ui::button(get_string('validate', 'visa'), 'btn btn-success',
-        ['name' => 'decision', 'value' => 'validate']);
+    $buttons = ui::button(
+        get_string('validate', 'visa'),
+        'btn btn-success',
+        ['name' => 'decision', 'value' => 'validate']
+    );
     if ($status !== manager::R_EXHAUSTED) {
-        $buttons .= ui::button(get_string('retry', 'visa'), 'btn btn-warning',
-            ['name' => 'decision', 'value' => 'retry']);
+        $buttons .= ui::button(
+            get_string('retry', 'visa'),
+            'btn btn-warning',
+            ['name' => 'decision', 'value' => 'retry']
+        );
     }
     $inner .= html_writer::div($buttons, 'd-flex flex-wrap gap-2');
     echo ui::form($cm, 'decide', $hidden, $inner, 'grid', 'mb-3');
@@ -81,8 +95,11 @@ if (!in_array($status, [manager::R_VALIDATED, manager::R_EXHAUSTED])) {
     $isclosed = $status === manager::R_CLOSED;
     $inner = html_writer::tag('h4', get_string($isclosed ? 'closeedit' : 'closetitle', 'visa'), ['class' => 'h6']);
     $inner .= html_writer::div(get_string('closehelp', 'visa'), 'small text-muted mb-2');
-    $inner .= html_writer::tag('label', get_string('closepoints', 'visa', manager::format_points($scale[0])),
-        ['for' => 'mod-visa-closepoints', 'class' => 'form-label mb-1']);
+    $inner .= html_writer::tag(
+        'label',
+        get_string('closepoints', 'visa', manager::format_points($scale[0])),
+        ['for' => 'mod-visa-closepoints', 'class' => 'form-label mb-1']
+    );
     $inner .= html_writer::empty_tag('input', [
         'type' => 'text', 'inputmode' => 'decimal', 'name' => 'points', 'id' => 'mod-visa-closepoints',
         'value' => $isclosed ? manager::format_points((float)$result->points) : '0',
@@ -105,14 +122,26 @@ if (!in_array($status, [manager::R_VALIDATED, manager::R_EXHAUSTED])) {
     echo html_writer::div(ui::form($cm, 'close', $hidden, $inner, 'grid', ''), 'card card-body mb-3');
 }
 $other = '';
-if ($result->attemptsused > 0
-        && !in_array($status, [manager::R_PENDING, manager::R_VALIDATED, manager::R_CLOSED, manager::R_ABSENT])) {
-    $other .= ui::form($cm, 'giveback', $hidden,
-        ui::button(get_string('giveback', 'visa'), 'btn btn-outline-secondary btn-sm'), 'grid');
+if (
+    $result->attemptsused > 0
+        && !in_array($status, [manager::R_PENDING, manager::R_VALIDATED, manager::R_CLOSED, manager::R_ABSENT])
+) {
+    $other .= ui::form(
+        $cm,
+        'giveback',
+        $hidden,
+        ui::button(get_string('giveback', 'visa'), 'btn btn-outline-secondary btn-sm'),
+        'grid'
+    );
 }
 if (!empty($result->id)) {
-    $other .= ui::form($cm, 'reset', $hidden,
-        ui::button(get_string('resetresult', 'visa'), 'btn btn-outline-danger btn-sm'), 'grid');
+    $other .= ui::form(
+        $cm,
+        'reset',
+        $hidden,
+        ui::button(get_string('resetresult', 'visa'), 'btn btn-outline-danger btn-sm'),
+        'grid'
+    );
 }
 if ($other !== '') {
     echo html_writer::div($other, 'd-flex flex-wrap gap-2 mb-4');

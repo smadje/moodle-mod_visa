@@ -5,6 +5,14 @@
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 namespace mod_visa\local;
 
@@ -207,8 +215,14 @@ class manager {
      */
     public static function pending_request(int $visaid, int $userid): ?\stdClass {
         global $DB;
-        $records = $DB->get_records('visa_request',
-            ['visaid' => $visaid, 'userid' => $userid, 'status' => self::Q_PENDING], 'timecreated ASC', '*', 0, 1);
+        $records = $DB->get_records(
+            'visa_request',
+            ['visaid' => $visaid, 'userid' => $userid, 'status' => self::Q_PENDING],
+            'timecreated ASC',
+            '*',
+            0,
+            1
+        );
         return $records ? reset($records) : null;
     }
 
@@ -224,10 +238,13 @@ class manager {
      */
     public static function queue(int $visaid): array {
         global $DB;
-        $queue = $DB->get_records('visa_request', ['visaid' => $visaid, 'status' => self::Q_PENDING],
-            'timecreated ASC, id ASC');
+        $queue = $DB->get_records(
+            'visa_request',
+            ['visaid' => $visaid, 'status' => self::Q_PENDING],
+            'timecreated ASC, id ASC'
+        );
         $positions = array_flip(array_keys(self::checkpoints($visaid)));
-        uasort($queue, function($a, $b) use ($positions) {
+        uasort($queue, function ($a, $b) use ($positions) {
             return [$positions[$a->checkpointid] ?? PHP_INT_MAX, -(int)$a->urgent, (int)$a->timecreated, (int)$a->id]
                 <=> [$positions[$b->checkpointid] ?? PHP_INT_MAX, -(int)$b->urgent, (int)$b->timecreated, (int)$b->id];
         });
@@ -328,8 +345,14 @@ class manager {
      * @param int $byuserid enseignant
      * @return bool false si aucune decision n'etait possible
      */
-    public static function decide(\stdClass $visa, \stdClass $checkpoint, int $userid, bool $validated,
-            string $comment, int $byuserid): bool {
+    public static function decide(
+        \stdClass $visa,
+        \stdClass $checkpoint,
+        int $userid,
+        bool $validated,
+        string $comment,
+        int $byuserid
+    ): bool {
         global $DB;
         $scale = self::scale_of($checkpoint);
         $result = self::result($checkpoint, $userid);
@@ -341,8 +364,10 @@ class manager {
         }
         $attempt = min($result->attemptsused + 1, count($scale));
         $now = time();
-        $request = $DB->get_record('visa_request',
-            ['checkpointid' => $checkpoint->id, 'userid' => $userid, 'status' => self::Q_PENDING]);
+        $request = $DB->get_record(
+            'visa_request',
+            ['checkpointid' => $checkpoint->id, 'userid' => $userid, 'status' => self::Q_PENDING]
+        );
         $data = [
             'attempt' => $attempt,
             'status' => $validated ? self::Q_VALIDATED : self::Q_RETRY,
@@ -396,11 +421,25 @@ class manager {
      * @param int $byuserid enseignant
      * @return bool false si le visa est deja valide ou ses essais epuises
      */
-    public static function close_with_grade(\stdClass $visa, \stdClass $checkpoint, int $userid, float $points,
-            string $comment, int $byuserid): bool {
+    public static function close_with_grade(
+        \stdClass $visa,
+        \stdClass $checkpoint,
+        int $userid,
+        float $points,
+        string $comment,
+        int $byuserid
+    ): bool {
         $points = max(0.0, min($points, self::scale_of($checkpoint)[0]));
-        return self::close_by_teacher($visa, $checkpoint, $userid, self::R_CLOSED, self::Q_CLOSED_MANUAL,
-            $points, $comment, $byuserid);
+        return self::close_by_teacher(
+            $visa,
+            $checkpoint,
+            $userid,
+            self::R_CLOSED,
+            self::Q_CLOSED_MANUAL,
+            $points,
+            $comment,
+            $byuserid
+        );
     }
 
     /**
@@ -432,8 +471,16 @@ class manager {
      * @param int $byuserid enseignant
      * @return bool false si le visa est deja valide ou ses essais epuises
      */
-    protected static function close_by_teacher(\stdClass $visa, \stdClass $checkpoint, int $userid, int $rstatus,
-            int $qstatus, float $points, string $comment, int $byuserid): bool {
+    protected static function close_by_teacher(
+        \stdClass $visa,
+        \stdClass $checkpoint,
+        int $userid,
+        int $rstatus,
+        int $qstatus,
+        float $points,
+        string $comment,
+        int $byuserid
+    ): bool {
         global $DB;
         $result = self::result($checkpoint, $userid);
         if (in_array((int)$result->status, [self::R_VALIDATED, self::R_EXHAUSTED])) {
@@ -446,8 +493,10 @@ class manager {
             'timedecided' => $now,
             'decidedby' => $byuserid,
         ];
-        $request = $DB->get_record('visa_request',
-            ['checkpointid' => $checkpoint->id, 'userid' => $userid, 'status' => self::Q_PENDING]);
+        $request = $DB->get_record(
+            'visa_request',
+            ['checkpointid' => $checkpoint->id, 'userid' => $userid, 'status' => self::Q_PENDING]
+        );
         if ($request) {
             foreach ($data as $key => $value) {
                 $request->$key = $value;
@@ -565,8 +614,10 @@ class manager {
      */
     public static function give_back_attempt(\stdClass $visa, \stdClass $checkpoint, int $userid): void {
         $result = self::result($checkpoint, $userid);
-        if (empty($result->id) || $result->attemptsused < 1
-                || in_array((int)$result->status, [self::R_PENDING, self::R_CLOSED, self::R_ABSENT])) {
+        if (
+            empty($result->id) || $result->attemptsused < 1
+                || in_array((int)$result->status, [self::R_PENDING, self::R_CLOSED, self::R_ABSENT])
+        ) {
             return;
         }
         $result->attemptsused--;
@@ -586,8 +637,10 @@ class manager {
      */
     public static function reset_result(\stdClass $visa, \stdClass $checkpoint, int $userid, int $byuserid): void {
         global $DB;
-        $pending = $DB->get_record('visa_request',
-            ['checkpointid' => $checkpoint->id, 'userid' => $userid, 'status' => self::Q_PENDING]);
+        $pending = $DB->get_record(
+            'visa_request',
+            ['checkpointid' => $checkpoint->id, 'userid' => $userid, 'status' => self::Q_PENDING]
+        );
         if ($pending) {
             self::close_request($pending, self::Q_CANCELLED_TEACHER, $byuserid);
         }
@@ -613,8 +666,10 @@ class manager {
     public static function set_revealed(\stdClass $visa, \stdClass $checkpoint, bool $revealed, int $byuserid): void {
         global $DB;
         if ($revealed) {
-            $pendings = $DB->get_records('visa_request',
-                ['checkpointid' => $checkpoint->id, 'status' => self::Q_PENDING]);
+            $pendings = $DB->get_records(
+                'visa_request',
+                ['checkpointid' => $checkpoint->id, 'status' => self::Q_PENDING]
+            );
             foreach ($pendings as $pending) {
                 self::close_request($pending, self::Q_CLOSED_REVEAL, $byuserid);
             }
@@ -632,8 +687,10 @@ class manager {
      */
     public static function total_points(int $visaid, int $userid): float {
         global $DB;
-        return (float)$DB->get_field_sql('SELECT COALESCE(SUM(points), 0) FROM {visa_result} WHERE visaid = ? AND userid = ?',
-            [$visaid, $userid]);
+        return (float)$DB->get_field_sql(
+            'SELECT COALESCE(SUM(points), 0) FROM {visa_result} WHERE visaid = ? AND userid = ?',
+            [$visaid, $userid]
+        );
     }
 
     /**
