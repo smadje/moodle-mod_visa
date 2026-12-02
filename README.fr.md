@@ -8,6 +8,15 @@ correction de l'exercice ne s'ouvre qu'une fois le visa traité.
 
 Version actuelle : **1.0.0** (Moodle 5.0 à 5.3).
 
+## Captures d'écran
+
+Les captures montrent l'interface en anglais ; le plugin est aussi disponible en français.
+
+| Enseignant | Étudiant |
+| --- | --- |
+| ![File d'attente des demandes de visa](.github/screenshots/01_queue.png)<br>*La file d'attente : qui aller voir ensuite* | ![Bouton de demande sur la page du cours](.github/screenshots/07_student_request_button.png)<br>*La demande de visa depuis la page du cours* |
+| ![Grille de suivi de la classe](.github/screenshots/02_tracking_grid.png)<br>*La grille de suivi de la classe* | ![Corrigé ouvert après le visa](.github/screenshots/08_student_answer_key_open.png)<br>*Le corrigé s'ouvre une fois le visa traité* |
+
 ## Principe
 
 1. L'enseignant crée une activité « Visas » dans le cours et y définit ses points de contrôle

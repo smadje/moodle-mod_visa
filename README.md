@@ -8,6 +8,13 @@ orally, and the answer key of the exercise only opens once the sign-off has been
 
 Current version: **1.0.0** (Moodle 5.0 to 5.3).
 
+## Screenshots
+
+| Teacher | Student |
+| --- | --- |
+| ![Queue of pending sign-off requests](.github/screenshots/01_queue.png)<br>*The queue: who to see next* | ![Request button on the course page](.github/screenshots/07_student_request_button.png)<br>*Requesting a sign-off from the course page* |
+| ![Tracking grid of the class](.github/screenshots/02_tracking_grid.png)<br>*The tracking grid of the class* | ![Answer key opened after the sign-off](.github/screenshots/08_student_answer_key_open.png)<br>*The answer key opens once the sign-off is handled* |
+
 ## How it works
 
 1. The teacher adds a "Visas" activity to the course and defines its checkpoints
