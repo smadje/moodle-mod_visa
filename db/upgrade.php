@@ -29,10 +29,7 @@
  * @return bool
  */
 function xmldb_visa_upgrade($oldversion) {
-    if ($oldversion < 2026120207) {
-        // The upgrade steps of the first beta versions have been removed.
-        throw new upgrade_exception('mod_visa', $oldversion, 'Please upgrade to mod_visa build 2026120207 first.');
-    }
-
+    // The upgrade steps of the beta versions have been removed: sites running a build older
+    // than 2026120207 must first upgrade to that build (see the README).
     return true;
 }

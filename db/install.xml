@@ -27,7 +27,7 @@
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="visaid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
         <FIELD NAME="name" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false"/>
-        <FIELD NAME="code" TYPE="char" LENGTH="40" NOTNULL="true" DEFAULT="" SEQUENCE="false" COMMENT="Marker to write in the course material: [[visa:code]]"/>
+        <FIELD NAME="code" TYPE="char" LENGTH="40" NOTNULL="true" SEQUENCE="false" COMMENT="Marker to write in the course material: [[visa:code]]"/>
         <FIELD NAME="expected" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
         <FIELD NAME="memo" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
         <FIELD NAME="scale" TYPE="char" LENGTH="255" NOTNULL="true" DEFAULT="1" SEQUENCE="false"/>
